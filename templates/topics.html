@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS — 热议话题</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container topics-page">
+    <!-- Header -->
+    <div class="header">
+        <span class="header-logo">🤖 JARVIS</span>
+        <span class="header-version">热点助手 v1.0</span>
+    </div>
+
+    <!-- Message Area -->
+    <div id="message-area"></div>
+
+    <!-- Topics Container -->
+    <div id="topics-container">
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>正在加载话题...</p>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-bar">
+        <button id="btn-back" class="btn btn-outline">⬅ 返回重新选择</button>
+        <button id="btn-copy" class="btn btn-primary">📋 复制全部话题</button>
+    </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
