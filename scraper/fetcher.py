@@ -2,7 +2,7 @@
 import re
 import asyncio
 import httpx
-from typing import Optional
+from bs4 import BeautifulSoup
 
 # Platform display configs
 PLATFORM_CONFIG = {
@@ -22,7 +22,7 @@ TOPHUB_PLATFORM_IDS = {
     "weixin": "2qLoGowaqR",
 }
 
-async def fetch_from_tophub(client: httpx.AsyncClient, platform: str) -> list[dict]:
+async def fetch_from_tophub(client: httpx.AsyncClient, platform: str, timeout: float = 15.0) -> list[dict]:
     """Fetch hot topics from tophub.today for a given platform."""
     platform_id = TOPHUB_PLATFORM_IDS.get(platform)
     if not platform_id:
@@ -30,17 +30,16 @@ async def fetch_from_tophub(client: httpx.AsyncClient, platform: str) -> list[di
 
     url = f"https://tophub.today/n/{platform_id}"
     try:
-        resp = await client.get(url, timeout=15.0)
+        resp = await client.get(url, timeout=timeout)
         resp.raise_for_status()
         return _parse_tophub_html(resp.text, platform)
-    except Exception as e:
+    except (httpx.HTTPError, asyncio.TimeoutError) as e:
         print(f"[tophub] Failed to fetch {platform}: {e}")
         return []
 
 
 def _parse_tophub_html(html: str, platform: str) -> list[dict]:
     """Parse tophub.today HTML table to extract hot topic items."""
-    from bs4 import BeautifulSoup
     soup = BeautifulSoup(html, "html.parser")
     items = []
     rows = soup.select("table.table tbody tr")
@@ -62,15 +61,15 @@ async def fetch_all_aggregated(timeout: float = 30.0) -> list[dict]:
     async with httpx.AsyncClient(
         headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
     ) as client:
-        tasks = [fetch_from_tophub(client, p) for p in PLATFORM_CONFIG]
+        platforms = list(PLATFORM_CONFIG.keys())
+        tasks = [fetch_from_tophub(client, p, timeout) for p in platforms]
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
     all_items = []
-    for i, result in enumerate(results):
+    for platform, result in zip(platforms, results):
         if isinstance(result, list):
             all_items.extend(result)
         else:
-            platform = list(PLATFORM_CONFIG.keys())[i]
             print(f"[scraper] Error fetching {platform}: {result}")
 
     return all_items
