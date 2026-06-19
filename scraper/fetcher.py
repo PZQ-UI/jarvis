@@ -6,15 +6,30 @@ from bs4 import BeautifulSoup
 
 # Platform display configs
 PLATFORM_CONFIG = {
-    "weibo":    {"name": "微博", "color": "#ff6b6b", "domain": "weibo.com"},
-    "zhihu":    {"name": "知乎", "color": "#0066cc", "domain": "zhihu.com"},
-    "baidu":    {"name": "百度", "color": "#3388ff", "domain": "baidu.com"},
+    "weibo":      {"name": "微博热搜", "color": "#ff6b6b"},
+    "baidu":      {"name": "百度热搜", "color": "#3388ff"},
+    "rmrb":       {"name": "人民日报", "color": "#e60012"},
+    "xhs":        {"name": "新华社", "color": "#c41230"},
+    "gmw":        {"name": "光明网", "color": "#1e90ff"},
+    "byt":        {"name": "半月谈", "color": "#ff8c00"},
+    "cyol":       {"name": "中国青年报", "color": "#2e8b57"},
+    "gqtzy":      {"name": "共青团中央", "color": "#ff4444"},
+}
+
+# WeChat Official Accounts to track via Sogou
+WECHAT_ACCOUNTS = {
+    "rmrb":  "人民日报",
+    "xhs":   "新华社",
+    "gmw":   "光明网",
+    "byt":   "半月谈",
+    "cyol":  "中国青年报",
+    "gqtzy": "共青团中央",
 }
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-    "Accept": "application/json, text/plain, */*",
-    "Referer": "https://weibo.com/",
+    "Accept": "text/html,application/xhtml+xml",
+    "Accept-Language": "zh-CN,zh;q=0.9",
 }
 
 
@@ -24,12 +39,10 @@ async def fetch_weibo(client: httpx.AsyncClient) -> list[dict]:
         resp = await client.get(
             "https://weibo.com/ajax/side/hotSearch",
             timeout=15.0,
+            headers={**HEADERS, "Referer": "https://weibo.com/"},
         )
         resp.raise_for_status()
         data = resp.json()
-        if not data.get("ok", False) and data.get("data") is None:
-            return []
-
         realtime = data.get("data", {}).get("realtime", [])
         items = []
         for item in realtime:
@@ -38,7 +51,6 @@ async def fetch_weibo(client: httpx.AsyncClient) -> list[dict]:
                 items.append({
                     "title": word,
                     "platform": "weibo",
-                    "url": f"https://s.weibo.com/weibo?q={word}",
                 })
         return items
     except Exception as e:
@@ -56,14 +68,8 @@ async def fetch_baidu(client: httpx.AsyncClient) -> list[dict]:
         resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "html.parser")
         items = []
-
-        # Primary selector for Baidu hot list items
-        cards = soup.select(".category-wrap_iQLoo")
-        if not cards:
-            cards = soup.select('[class*="category-wrap"]')
-
+        cards = soup.select(".category-wrap_iQLoo") or soup.select('[class*="category-wrap"]')
         for card in cards:
-            # Find the title text
             title_el = (
                 card.select_one('[class*="title"]')
                 or card.select_one(".c-single-text-ellipsis")
@@ -71,84 +77,52 @@ async def fetch_baidu(client: httpx.AsyncClient) -> list[dict]:
             )
             if not title_el:
                 continue
-
             text = title_el.get_text(strip=True)
-            # Remove leading numeric hot index
-            text = re.sub(r"^\d+", "", text)
-            text = text.strip()
+            text = re.sub(r"^\d+", "", text).strip()
             if text and len(text) >= 2:
-                items.append({
-                    "title": text,
-                    "platform": "baidu",
-                    "url": "",
-                })
+                items.append({"title": text, "platform": "baidu"})
         return items
     except Exception as e:
         print(f"[baidu] Error: {e}")
         return []
 
 
-async def fetch_zhihu(client: httpx.AsyncClient) -> list[dict]:
-    """Fetch hot topics from Zhihu hot list page."""
+async def fetch_wechat_account(client: httpx.AsyncClient, platform_key: str, account_name: str) -> list[dict]:
+    """Fetch recent articles from a WeChat Official Account via Sogou search."""
     try:
-        headers = {**HEADERS, "Referer": "https://www.zhihu.com/"}
-        resp = await client.get(
-            "https://www.zhihu.com/hot",
-            timeout=15.0,
-            headers=headers,
-            follow_redirects=True,
-        )
+        url = f"https://weixin.sogou.com/weixin?type=2&query={account_name}&ie=utf8"
+        resp = await client.get(url, timeout=15.0)
         resp.raise_for_status()
-
-        # Try to extract initial data from the page
-        import json
-        match = re.search(r'"hotList":(\[.+?\])', resp.text)
-        if match:
-            hot_list = json.loads(match.group(1))
-            items = []
-            for item in hot_list:
-                target = item.get("target", {})
-                title = target.get("title", "").strip()
-                if title:
-                    items.append({
-                        "title": title,
-                        "platform": "zhihu",
-                        "url": target.get("url", ""),
-                    })
-            return items
-
-        # Fallback: parse HTML
         soup = BeautifulSoup(resp.text, "html.parser")
         items = []
-        for card in soup.select(".HotList-item"):
-            title_el = card.select_one('[class*="title"]') or card.select_one("h2")
-            if title_el:
-                text = title_el.get_text(strip=True)
-                if text:
-                    items.append({
-                        "title": text,
-                        "platform": "zhihu",
-                        "url": "",
-                    })
-        return items
+        # Sogou article list items
+        for li in soup.select(".news-list li") or soup.select("li"):
+            title_el = li.select_one("h3 a") or li.select_one("a")
+            if not title_el:
+                continue
+            title = title_el.get_text(strip=True)
+            # Filter out generic/navigation links
+            if title and len(title) >= 5 and title not in ("首页", "下一页", "上一页"):
+                items.append({
+                    "title": title,
+                    "platform": platform_key,
+                })
+        return items[:10]  # top 10 articles per account
     except Exception as e:
-        print(f"[zhihu] Error: {e}")
+        print(f"[wechat:{platform_key}] Error: {e}")
         return []
 
 
 async def fetch_all_aggregated(timeout: float = 30.0) -> list[dict]:
     """Fetch hot topics from all available platforms."""
     async with httpx.AsyncClient(headers=HEADERS) as client:
-        tasks = [
-            fetch_weibo(client),
-            fetch_baidu(client),
-            fetch_zhihu(client),
-        ]
+        tasks = [fetch_weibo(client), fetch_baidu(client)]
+        tasks += [fetch_wechat_account(client, k, v) for k, v in WECHAT_ACCOUNTS.items()]
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
-    platforms = list(PLATFORM_CONFIG.keys())
+    platform_keys = ["weibo", "baidu"] + list(WECHAT_ACCOUNTS.keys())
     all_items = []
-    for platform, result in zip(platforms, results):
+    for platform, result in zip(platform_keys, results):
         if isinstance(result, list):
             all_items.extend(result)
             print(f"[scraper] {PLATFORM_CONFIG[platform]['name']}: {len(result)} items")
@@ -172,11 +146,7 @@ def _title_similarity(a: str, b: str) -> float:
     nb = _normalize_title(b)
     if not na or not nb:
         return 0.0
-    set_a = set(na)
-    set_b = set(nb)
-    intersection = len(set_a & set_b)
-    union = len(set_a | set_b)
-    return intersection / union if union > 0 else 0.0
+    return len(set(na) & set(nb)) / len(set(na) | set(nb))
 
 
 def merge_and_dedup(raw_items: list[dict], similarity_threshold: float = 0.45) -> list[dict]:
@@ -186,8 +156,7 @@ def merge_and_dedup(raw_items: list[dict], similarity_threshold: float = 0.45) -
     for item in raw_items:
         matched = False
         for cluster in clusters:
-            sim = _title_similarity(item["title"], cluster["title"])
-            if sim >= similarity_threshold:
+            if _title_similarity(item["title"], cluster["title"]) >= similarity_threshold:
                 if item["platform"] not in cluster["platforms"]:
                     cluster["platforms"].append(item["platform"])
                 cluster["items"].append(item)
@@ -216,26 +185,41 @@ def merge_and_dedup(raw_items: list[dict], similarity_threshold: float = 0.45) -
             "source_count": len(c["platforms"]),
         })
 
-    result.sort(key=lambda x: -x["source_count"])
+    # Sort: cross-platform items first, then single-source items
+    result.sort(key=lambda x: (-x["source_count"], x["title"]))
     return result
 
 
-async def fetch_hotspots(start_date: str, end_date: str) -> dict:
-    """Main entry: fetch hotspots for a date range, merge and return top 20-40.
+def _balance_results(merged: list[dict], max_total: int = 50) -> list[dict]:
+    """Balance results: top cross-platform items + articles from each WeChat account."""
+    cross = [m for m in merged if m["source_count"] >= 2]
+    single = [m for m in merged if m["source_count"] == 1]
 
-    Note: start_date/end_date are stored for future historical lookup.
-    Hot search platforms typically only provide current/live rankings.
-    """
+    # Take top cross-platform items (up to 25)
+    selected = cross[:25]
+
+    # For single-source items, take at most 4 from each platform to ensure diversity
+    seen = {}
+    for item in single:
+        plat = item["platforms"][0]
+        seen.setdefault(plat, 0)
+        if seen[plat] < 4 and len(selected) < max_total:
+            selected.append(item)
+            seen[plat] += 1
+
+    return selected
+
+
+async def fetch_hotspots(start_date: str, end_date: str) -> dict:
+    """Main entry: fetch hotspots for a date range, merge and return top 30-50."""
     raw_items = await fetch_all_aggregated()
     merged = merge_and_dedup(raw_items)
-
-    if len(merged) > 40:
-        merged = merged[:40]
+    balanced = _balance_results(merged) if len(merged) > 50 else merged
 
     return {
         "status": "ok",
-        "total": len(merged),
+        "total": len(balanced),
         "date_range": {"start": start_date, "end": end_date},
-        "topics": merged,
-        "note": "数据来源：微博热搜、百度热搜、知乎热榜。抖音/小红书/公众号需应用内访问，暂不支持直接抓取。" if not raw_items else "数据来源：微博热搜、百度热搜、知乎热榜。抖音/小红书/公众号需应用内访问，暂不支持直接抓取。",
+        "topics": balanced,
+        "note": "数据来源：微博热搜 + 百度热搜 + 6大官方公众号（人民日报/新华社/光明网/半月谈/中国青年报/共青团中央）",
     }
