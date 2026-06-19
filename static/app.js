@@ -85,34 +85,36 @@ window.JARVIS = (function() {
   }
 
   function renderSingleGroup(topics, startIndex) {
-    return topics.map((t, i) => {
-      const idx = startIndex + i + 1;
-      const tagsHTML = (t.platform_display || []).map((name, j) => {
-        const color = (t.platform_colors || [])[j] || '#999';
-        return '<span class="platform-tag" style="background:' + color + '">' + name + '</span>';
-      }).join('');
-
-      const overlapPct = t.overlap_percent || 0;
-      const showOverlap = t.source_count >= 2;
-      return `
-        <div class="hotspot-item" data-topic='${JSON.stringify(t).replace(/'/g, "&#39;")}'>
-          <input type="checkbox">
-          <div class="hotspot-body">
-            <div class="hotspot-title">${idx}. ${escapeHTML(t.title)}</div>
-            <div class="hotspot-meta">
-              ${tagsHTML}
-              ${showOverlap ? '<span class="overlap-info">重复度：<span class="overlap-bar"><span class="overlap-bar-fill" style="width:' + overlapPct + '%"></span></span>' + overlapPct + '%</span>' : ''}
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
+    var html = '';
+    for (var i = 0; i < topics.length; i++) {
+      var t = topics[i];
+      var idx = startIndex + i + 1;
+      var tagsHTML = '';
+      var displays = t.platform_display || [];
+      var colors = t.platform_colors || [];
+      for (var j = 0; j < displays.length; j++) {
+        tagsHTML += '<span class=\"platform-tag\" style=\"background:' + (colors[j] || '#999') + '\">' + displays[j] + '</span>';
+      }
+      var overlapPct = t.overlap_percent || 0;
+      var showOverlap = t.source_count >= 2;
+      var dataTopic = JSON.stringify(t).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+      html += '<div class=\"hotspot-item\" data-topic=\"' + dataTopic + '\">';
+      html += '<input type=\"checkbox\">';
+      html += '<div class=\"hotspot-body\">';
+      html += '<div class=\"hotspot-title\">' + idx + '. ' + escapeHTML(t.title) + '</div>';
+      html += '<div class=\"hotspot-meta\">';
+      html += tagsHTML;
+      if (showOverlap) {
+        html += '<span class=\"overlap-info\">重复度：<span class=\"overlap-bar\"><span class=\"overlap-bar-fill\" style=\"width:' + overlapPct + '%\"></span></span>' + overlapPct + '%</span>';
+      }
+      html += '</div></div></div>';
+    }
+    return html;
   }
 
   function renderHotspotGroups(data) {
-    // Render two groups: social + wechat
-    const listEl = document.getElementById('hotspot-list');
-    groups = [];
+    var listEl = document.getElementById('hotspot-list');
+    var groups = [];
     if (data.social && data.social.topics && data.social.topics.length > 0) {
       groups.push(data.social);
     }
@@ -121,18 +123,19 @@ window.JARVIS = (function() {
     }
 
     if (groups.length === 0) {
-      listEl.innerHTML = '<p style="padding:20px;color:#999;text-align:center;">暂无数据</p>';
+      listEl.innerHTML = '<p style=\"padding:20px;color:#999;text-align:center;\">暂无数据</p>';
       return;
     }
 
-    let globalIndex = 0;
-    let html = '';
-    groups.forEach(function(group) {
-      html += '<div class="section-header"><h2>' + group.label + '</h2><span style="font-size:13px;color:#999;">' + group.total + ' 条</span></div>';
+    var globalIndex = 0;
+    var html = '';
+    for (var g = 0; g < groups.length; g++) {
+      var group = groups[g];
+      html += '<div class=\"section-header\"><h2>' + group.label + '</h2><span style=\"font-size:13px;color:#999;\">' + group.total + ' 条</span></div>';
       html += renderSingleGroup(group.topics, globalIndex);
       globalIndex += group.topics.length;
-      html += '<div style="height:12px;"></div>';
-    });
+      html += '<div style=\"height:12px;\"></div>';
+    }
     listEl.innerHTML = html;
 
     selectedTopics = [];
