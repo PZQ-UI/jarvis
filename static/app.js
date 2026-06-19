@@ -1,284 +1,253 @@
 // JARVIS Hot Topic Assistant — Frontend Logic
-window.JARVIS = (function() {
-  const MAX_SELECTION = 10;
-  let selectedTopics = [];
+(function() {
+  var MAX_SELECTION = 10;
+  var selectedTopics = [];
 
-  // === Hotspot Selection ===
-  function initHotspotList() {
-    const items = document.querySelectorAll('.hotspot-item');
-    items.forEach(item => {
-      item.addEventListener('click', function(e) {
+  // === Selection Logic ===
+  function setupCheckboxes() {
+    var items = document.querySelectorAll('.hotspot-item');
+    for (var i = 0; i < items.length; i++) {
+      items[i].onclick = function(e) {
         if (e.target.tagName === 'A') return;
-        const checkbox = this.querySelector('input[type="checkbox"]');
-        toggleCheckbox(checkbox, this);
-      });
-    });
+        var cb = this.querySelector('input[type="checkbox"]');
+        toggleItem(cb, this);
+      };
+    }
   }
 
-  function toggleCheckbox(checkbox, itemEl) {
-    const topicData = JSON.parse(itemEl.dataset.topic || '{}');
+  function toggleItem(cb, itemEl) {
+    var raw = itemEl.getAttribute('data-topic') || '{}';
+    var topicData = JSON.parse(raw);
 
-    if (!checkbox.checked) {
-      // Try to select
+    if (!cb.checked) {
       if (selectedTopics.length >= MAX_SELECTION) {
         showMessage('最多选择 ' + MAX_SELECTION + ' 个热点', 'info');
         return;
       }
-      checkbox.checked = true;
+      cb.checked = true;
       itemEl.classList.add('selected');
       selectedTopics.push(topicData);
     } else {
-      checkbox.checked = false;
+      cb.checked = false;
       itemEl.classList.remove('selected');
-      selectedTopics = selectedTopics.filter(t => t.title !== topicData.title);
+      selectedTopics = selectedTopics.filter(function(t) { return t.title !== topicData.title; });
     }
-    updateSelectionUI();
+    updateCount();
   }
 
-  function updateSelectionUI() {
-    const countEl = document.getElementById('selected-count');
-    if (countEl) {
-      countEl.innerHTML = '已选 <span>' + selectedTopics.length + '</span> 个';
-    }
-    const btn = document.getElementById('btn-generate');
-    if (btn) {
-      btn.disabled = selectedTopics.length === 0;
-    }
+  function updateCount() {
+    var el = document.getElementById('selected-count');
+    if (el) el.innerHTML = '已选 <span>' + selectedTopics.length + '</span> 个';
+    var btn = document.getElementById('btn-generate');
+    if (btn) btn.disabled = (selectedTopics.length === 0);
   }
 
-  // === Fetch Hotspots ===
-  async function fetchHotspots() {
-    const startDate = document.getElementById('start-date').value;
-    const endDate = document.getElementById('end-date').value;
-
-    if (!startDate || !endDate) {
+  // === Fetch ===
+  function doFetch() {
+    var sd = document.getElementById('start-date').value;
+    var ed = document.getElementById('end-date').value;
+    if (!sd || !ed) {
       showMessage('请选择起始日期和结束日期', 'error');
       return;
     }
 
-    const listEl = document.getElementById('hotspot-list');
-    listEl.innerHTML = '<div class="loading"><div class="spinner"></div><p>正在抓取热点数据，请稍候...</p></div>';
+    // Show loading
+    document.getElementById('empty-state').style.display = 'none';
+    document.getElementById('hotspot-columns').style.display = 'none';
+    document.getElementById('bottom-bar').style.display = 'none';
+    var la = document.getElementById('loading-area');
+    la.style.display = 'block';
     clearMessage();
 
-    try {
-      const resp = await fetch('/api/fetch', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ start_date: startDate, end_date: endDate })
-      });
-      const data = await resp.json();
-
+    fetch('/api/fetch', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({start_date: sd, end_date: ed})
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      la.style.display = 'none';
       if (data.status === 'error') {
-        listEl.innerHTML = '';
+        document.getElementById('empty-state').style.display = 'block';
         showMessage(data.message, 'error');
         return;
       }
-
-      renderHotspotGroups(data);
-      if (data.note) {
-        showMessage(data.note, 'info');
-      }
-    } catch (err) {
-      listEl.innerHTML = '';
+      // Render both columns
+      renderColumn('social', data.social);
+      renderColumn('wechat', data.wechat);
+      document.getElementById('hotspot-columns').style.display = 'flex';
+      document.getElementById('bottom-bar').style.display = 'block';
+      document.getElementById('empty-state').style.display = 'none';
+      if (data.note) showMessage(data.note, 'info');
+    })
+    .catch(function(err) {
+      la.style.display = 'none';
+      document.getElementById('empty-state').style.display = 'block';
       showMessage('网络请求失败，请检查后端是否运行', 'error');
-    }
+    });
   }
 
-  function renderSingleGroup(topics, startIndex) {
+  function renderColumn(key, group) {
+    var listEl = document.getElementById(key + '-list');
+    var countEl = document.getElementById(key + '-count');
+    var labelEl = document.getElementById(key + '-label');
+
+    if (!group || !group.topics || group.topics.length === 0) {
+      listEl.innerHTML = '<p style="padding:20px;color:#999;text-align:center;">暂无数据</p>';
+      countEl.textContent = '0';
+      if (labelEl) labelEl.textContent = group ? group.label : '';
+      return;
+    }
+
+    if (labelEl) labelEl.textContent = group.label;
+    countEl.textContent = group.topics.length;
+
     var html = '';
+    var topics = group.topics;
     for (var i = 0; i < topics.length; i++) {
       var t = topics[i];
-      var idx = startIndex + i + 1;
       var tagsHTML = '';
       var displays = t.platform_display || [];
       var colors = t.platform_colors || [];
       for (var j = 0; j < displays.length; j++) {
-        tagsHTML += '<span class=\"platform-tag\" style=\"background:' + (colors[j] || '#999') + '\">' + displays[j] + '</span>';
+        tagsHTML += '<span class="platform-tag" style="background:' + (colors[j] || '#999') + ';">' + displays[j] + '</span>';
       }
       var overlapPct = t.overlap_percent || 0;
       var showOverlap = t.source_count >= 2;
-      var dataTopic = JSON.stringify(t).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
-      html += '<div class=\"hotspot-item\" data-topic=\"' + dataTopic + '\">';
-      html += '<input type=\"checkbox\">';
-      html += '<div class=\"hotspot-body\">';
-      html += '<div class=\"hotspot-title\">' + idx + '. ' + escapeHTML(t.title) + '</div>';
-      html += '<div class=\"hotspot-meta\">';
-      html += tagsHTML;
+      // Safe JSON for data attribute
+      var safe = JSON.stringify(t).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+      html += '<div class="hotspot-item" data-topic="' + safe + '">';
+      html += '<input type="checkbox">';
+      html += '<div class="hotspot-body">';
+      html += '<div class="hotspot-title">' + (i + 1) + '. ' + escapeHTML(t.title) + '</div>';
+      html += '<div class="hotspot-meta">' + tagsHTML;
       if (showOverlap) {
-        html += '<span class=\"overlap-info\">重复度：<span class=\"overlap-bar\"><span class=\"overlap-bar-fill\" style=\"width:' + overlapPct + '%\"></span></span>' + overlapPct + '%</span>';
+        html += '<span class="overlap-info">重复度：<span class="overlap-bar"><span class="overlap-bar-fill" style="width:' + overlapPct + '%;"></span></span>' + overlapPct + '%</span>';
       }
       html += '</div></div></div>';
     }
-    return html;
-  }
-
-  function renderHotspotGroups(data) {
-    var listEl = document.getElementById('hotspot-list');
-    var groups = [];
-    if (data.social && data.social.topics && data.social.topics.length > 0) {
-      groups.push(data.social);
-    }
-    if (data.wechat && data.wechat.topics && data.wechat.topics.length > 0) {
-      groups.push(data.wechat);
-    }
-
-    if (groups.length === 0) {
-      listEl.innerHTML = '<p style=\"padding:20px;color:#999;text-align:center;\">暂无数据</p>';
-      return;
-    }
-
-    var globalIndex = 0;
-    var html = '';
-    for (var g = 0; g < groups.length; g++) {
-      var group = groups[g];
-      html += '<div class=\"section-header\"><h2>' + group.label + '</h2><span style=\"font-size:13px;color:#999;\">' + group.total + ' 条</span></div>';
-      html += renderSingleGroup(group.topics, globalIndex);
-      globalIndex += group.topics.length;
-      html += '<div style=\"height:12px;\"></div>';
-    }
     listEl.innerHTML = html;
-
-    selectedTopics = [];
-    updateSelectionUI();
-    initHotspotList();
   }
 
   // === Generate Topics ===
-  async function generateTopics() {
+  function doGenerate() {
     if (selectedTopics.length === 0) {
       showMessage('请至少选择 1 个热点', 'error');
       return;
     }
-
-    const btn = document.getElementById('btn-generate');
+    var btn = document.getElementById('btn-generate');
     btn.disabled = true;
     btn.textContent = '生成中...';
+    var modelEl = document.getElementById('model-select');
+    var model = modelEl ? modelEl.value : '';
 
-    try {
-      const modelEl = document.getElementById('model-select');
-      const model = modelEl ? modelEl.value : '';
-      const resp = await fetch('/api/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ selected_topics: selectedTopics, model: model })
-      });
-      const data = await resp.json();
-
+    fetch('/api/generate', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({selected_topics: selectedTopics, model: model})
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
       if (data.status === 'error') {
         showMessage(data.message, 'error');
         btn.disabled = false;
         btn.textContent = '✨ 生成热议话题';
         return;
       }
-
-      // Store in sessionStorage and navigate
       sessionStorage.setItem('jarvis_topics', JSON.stringify(data.topics));
       sessionStorage.setItem('jarvis_selected', JSON.stringify(selectedTopics));
       window.location.href = '/topics';
-    } catch (err) {
+    })
+    .catch(function() {
       showMessage('网络请求失败，请检查后端是否运行', 'error');
       btn.disabled = false;
       btn.textContent = '✨ 生成热议话题';
-    }
+    });
   }
 
   // === Topics Page ===
   function renderTopicsPage() {
-    const topicsJSON = sessionStorage.getItem('jarvis_topics');
-    const selectedJSON = sessionStorage.getItem('jarvis_selected');
-    if (!topicsJSON) return;
-
-    const topics = JSON.parse(topicsJSON);
-    const selected = JSON.parse(selectedJSON || '[]');
-    const container = document.getElementById('topics-container');
+    var json = sessionStorage.getItem('jarvis_topics');
+    var sel = sessionStorage.getItem('jarvis_selected');
+    if (!json) return;
+    var topics = JSON.parse(json);
+    var selected = JSON.parse(sel || '[]');
+    var container = document.getElementById('topics-container');
     if (!container) return;
 
-    container.innerHTML = topics.map((t, i) => {
-      const source = selected[i] ? (selected[i].platform_display || []).join(' / ') : '';
-      return `
-        <div class="topic-card">
-          <div class="topic-card-header">
-            <span class="topic-card-num">话题 ${i + 1}</span>
-            ${source ? '<span class="topic-card-sources">来源：' + source + '</span>' : ''}
-          </div>
-          <h3>${escapeHTML(t.title)}</h3>
-          <p class="background">${escapeHTML(t.background)}</p>
-          <div class="options-row">
-            <div class="option-box option-a">
-              <div class="option-text">${escapeHTML(t.option_a)}</div>
-              <div class="option-label">${t.option_a.length}字选项</div>
-            </div>
-            <div class="option-vs">VS</div>
-            <div class="option-box option-b">
-              <div class="option-text">${escapeHTML(t.option_b)}</div>
-              <div class="option-label">${t.option_b.length}字选项</div>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
+    var html = '';
+    for (var i = 0; i < topics.length; i++) {
+      var t = topics[i];
+      var src = selected[i] ? (selected[i].platform_display || []).join(' / ') : '';
+      html += '<div class="topic-card">' +
+        '<div class="topic-card-header">' +
+          '<span class="topic-card-num">话题 ' + (i + 1) + '</span>' +
+          (src ? '<span class="topic-card-sources">来源：' + src + '</span>' : '') +
+        '</div>' +
+        '<h3>' + escapeHTML(t.title) + '</h3>' +
+        '<p class="background">' + escapeHTML(t.background) + '</p>' +
+        '<div class="options-row">' +
+          '<div class="option-box option-a"><div class="option-text">' + escapeHTML(t.option_a) + '</div><div class="option-label">' + (t.option_a || '').length + '字选项</div></div>' +
+          '<div class="option-vs">VS</div>' +
+          '<div class="option-box option-b"><div class="option-text">' + escapeHTML(t.option_b) + '</div><div class="option-label">' + (t.option_b || '').length + '字选项</div></div>' +
+        '</div>' +
+      '</div>';
+    }
+    container.innerHTML = html;
   }
 
-  function copyTopics() {
-    const cards = document.querySelectorAll('.topic-card');
-    let text = '';
-    cards.forEach((card, i) => {
-      const title = card.querySelector('h3')?.textContent || '';
-      const bg = card.querySelector('.background')?.textContent || '';
-      const optA = card.querySelector('.option-a .option-text')?.textContent || '';
-      const optB = card.querySelector('.option-b .option-text')?.textContent || '';
-      text += `【话题${i+1}】${title}\n${bg}\n选项：${optA} vs ${optB}\n\n`;
-    });
-    navigator.clipboard.writeText(text).then(() => {
+  function doCopy() {
+    var cards = document.querySelectorAll('.topic-card');
+    var text = '';
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      text += '【话题' + (i+1) + '】' + (card.querySelector('h3')?.textContent || '') + '\n';
+      text += (card.querySelector('.background')?.textContent || '') + '\n';
+      text += '选项：' + (card.querySelector('.option-a .option-text')?.textContent || '') + ' vs ' + (card.querySelector('.option-b .option-text')?.textContent || '') + '\n\n';
+    }
+    navigator.clipboard.writeText(text).then(function() {
       showMessage('已复制到剪贴板', 'success');
-    }).catch(() => {
-      showMessage('复制失败，请手动选择复制', 'error');
+    }).catch(function() {
+      showMessage('复制失败', 'error');
     });
   }
 
   // === Utilities ===
   function showMessage(text, type) {
-    let el = document.getElementById('message-area');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'message-area';
-      const container = document.querySelector('.container');
-      if (container) container.insertBefore(el, container.firstChild);
-    }
+    var el = document.getElementById('message-area');
+    if (!el) { el = document.createElement('div'); el.id = 'message-area'; document.querySelector('.container').insertBefore(el, document.querySelector('.container').firstChild); }
     el.innerHTML = '<div class="message message-' + type + '">' + text + '</div>';
-    if (type !== 'error') {
-      setTimeout(() => { if (el) el.innerHTML = ''; }, 5000);
-    }
+    if (type !== 'error') setTimeout(function() { el.innerHTML = ''; }, 5000);
   }
 
   function clearMessage() {
-    const el = document.getElementById('message-area');
+    var el = document.getElementById('message-area');
     if (el) el.innerHTML = '';
   }
 
   function escapeHTML(str) {
     if (!str) return '';
-    const div = document.createElement('div');
-    div.appendChild(document.createTextNode(str));
-    return div.innerHTML;
+    var d = document.createElement('div');
+    d.appendChild(document.createTextNode(str));
+    return d.innerHTML;
   }
 
   // === Init ===
-  document.addEventListener('DOMContentLoaded', function() {
-    // Index page
-    initHotspotList();
-    const fetchBtn = document.getElementById('btn-fetch');
-    if (fetchBtn) fetchBtn.addEventListener('click', fetchHotspots);
-    const genBtn = document.getElementById('btn-generate');
-    if (genBtn) genBtn.addEventListener('click', generateTopics);
-
-    // Topics page
+  function init() {
+    var fb = document.getElementById('btn-fetch');
+    if (fb) fb.onclick = doFetch;
+    var gb = document.getElementById('btn-generate');
+    if (gb) gb.onclick = doGenerate;
     renderTopicsPage();
-    const copyBtn = document.getElementById('btn-copy');
-    if (copyBtn) copyBtn.addEventListener('click', copyTopics);
-    const backBtn = document.getElementById('btn-back');
-    if (backBtn) backBtn.addEventListener('click', () => { window.location.href = '/'; });
-  });
+    var cb = document.getElementById('btn-copy');
+    if (cb) cb.onclick = doCopy;
+    var bb = document.getElementById('btn-back');
+    if (bb) bb.onclick = function() { window.location.href = '/'; };
+  }
 
-  return { fetchHotspots, generateTopics, copyTopics };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();

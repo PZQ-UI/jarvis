@@ -32,28 +32,54 @@
     <!-- Message Area -->
     <div id="message-area"></div>
 
-    <!-- Hotspot List -->
-    <div class="section-header">
-        <h2>🔥 热点榜单</h2>
-        <span class="selected-count" id="selected-count">已选 <span>0</span> 个</span>
-    </div>
-    <div class="hotspot-list" id="hotspot-list">
-        <p style="padding:40px;text-align:center;color:#bbb;">选择日期范围后点击「开始抓取」获取热点</p>
+    <!-- Loading Area -->
+    <div id="loading-area" style="display:none;text-align:center;padding:40px;">
+        <div class="spinner"></div>
+        <p style="color:#999;margin-top:12px;">正在抓取热点数据，请稍候...</p>
     </div>
 
-    <!-- Model Selector + Generate -->
-    <div style="display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px;">
-        <div style="display:flex;align-items:center;gap:6px;">
-            <label style="font-size:14px;color:#666;">🧠 AI模型：</label>
-            <select id="model-select" style="padding:8px 12px;border:2px solid #d0d0d0;border-radius:8px;font-size:14px;cursor:pointer;">
-                <option value="qwen2.5:7b">通义千问 2.5 (7B·推荐)</option>
-                <option value="deepseek-r1:8b">DeepSeek R1 (8B·推理强)</option>
-                <option value="qwen2.5:14b">通义千问 2.5 (14B·最强)</option>
-                <option value="llama3.1:8b">Llama 3.1 (8B)</option>
-                <option value="">🤖 自动选择</option>
-            </select>
+    <!-- Two Column Hotspot Lists -->
+    <div class="hotspot-columns" id="hotspot-columns" style="display:none;">
+        <!-- Left: Social Hotspots -->
+        <div class="hotspot-col">
+            <div class="section-header">
+                <h2 id="social-label"></h2>
+                <span class="selected-count">共 <span id="social-count">0</span> 条</span>
+            </div>
+            <div class="hotspot-list" id="social-list"></div>
         </div>
-        <button id="btn-generate" class="btn-generate" disabled>✨ 生成热议话题（请先选择1-10个热点）</button>
+
+        <!-- Right: WeChat Accounts -->
+        <div class="hotspot-col">
+            <div class="section-header">
+                <h2 id="wechat-label"></h2>
+                <span class="selected-count">共 <span id="wechat-count">0</span> 条</span>
+            </div>
+            <div class="hotspot-list" id="wechat-list"></div>
+        </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="bottom-bar" id="bottom-bar" style="display:none;">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;">
+            <span class="selected-count" id="selected-count">已选 <span>0</span> 个</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+                <label style="font-size:14px;color:#666;">🧠 AI模型：</label>
+                <select id="model-select" style="padding:8px 12px;border:2px solid #d0d0d0;border-radius:8px;font-size:14px;cursor:pointer;">
+                    <option value="qwen2.5:7b">通义千问 2.5 (7B·推荐)</option>
+                    <option value="deepseek-r1:8b">DeepSeek R1 (8B·推理强)</option>
+                    <option value="qwen2.5:14b">通义千问 2.5 (14B·最强)</option>
+                    <option value="llama3.1:8b">Llama 3.1 (8B)</option>
+                    <option value="">🤖 自动选择</option>
+                </select>
+            </div>
+            <button id="btn-generate" class="btn-generate" disabled>✨ 生成热议话题（请先选择1-10个热点）</button>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" style="padding:40px;text-align:center;color:#bbb;">
+        选择日期范围后点击「开始抓取」获取热点
     </div>
 </div>
 
