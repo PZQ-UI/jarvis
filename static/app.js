@@ -74,7 +74,7 @@ window.JARVIS = (function() {
         return;
       }
 
-      renderHotspots(data.topics);
+      renderHotspotGroups(data);
       if (data.note) {
         showMessage(data.note, 'info');
       }
@@ -84,37 +84,56 @@ window.JARVIS = (function() {
     }
   }
 
-  function renderHotspots(topics) {
-    const listEl = document.getElementById('hotspot-list');
-    if (!topics || topics.length === 0) {
-      listEl.innerHTML = '<p style="padding:20px;color:#999;text-align:center;">暂无数据</p>';
-      return;
-    }
-
-    listEl.innerHTML = topics.map((t, i) => {
+  function renderSingleGroup(topics, startIndex) {
+    return topics.map((t, i) => {
+      const idx = startIndex + i + 1;
       const tagsHTML = (t.platform_display || []).map((name, j) => {
         const color = (t.platform_colors || [])[j] || '#999';
         return '<span class="platform-tag" style="background:' + color + '">' + name + '</span>';
       }).join('');
 
       const overlapPct = t.overlap_percent || 0;
+      const showOverlap = t.source_count >= 2;
       return `
         <div class="hotspot-item" data-topic='${JSON.stringify(t).replace(/'/g, "&#39;")}'>
           <input type="checkbox">
           <div class="hotspot-body">
-            <div class="hotspot-title">${i + 1}. ${escapeHTML(t.title)}</div>
+            <div class="hotspot-title">${idx}. ${escapeHTML(t.title)}</div>
             <div class="hotspot-meta">
               ${tagsHTML}
-              <span class="overlap-info">
-                重复度：
-                <span class="overlap-bar"><span class="overlap-bar-fill" style="width:${overlapPct}%"></span></span>
-                ${overlapPct}%
-              </span>
+              ${showOverlap ? '<span class="overlap-info">重复度：<span class="overlap-bar"><span class="overlap-bar-fill" style="width:' + overlapPct + '%"></span></span>' + overlapPct + '%</span>' : ''}
             </div>
           </div>
         </div>
       `;
     }).join('');
+  }
+
+  function renderHotspotGroups(data) {
+    // Render two groups: social + wechat
+    const listEl = document.getElementById('hotspot-list');
+    groups = [];
+    if (data.social && data.social.topics && data.social.topics.length > 0) {
+      groups.push(data.social);
+    }
+    if (data.wechat && data.wechat.topics && data.wechat.topics.length > 0) {
+      groups.push(data.wechat);
+    }
+
+    if (groups.length === 0) {
+      listEl.innerHTML = '<p style="padding:20px;color:#999;text-align:center;">暂无数据</p>';
+      return;
+    }
+
+    let globalIndex = 0;
+    let html = '';
+    groups.forEach(function(group) {
+      html += '<div class="section-header"><h2>' + group.label + '</h2><span style="font-size:13px;color:#999;">' + group.total + ' 条</span></div>';
+      html += renderSingleGroup(group.topics, globalIndex);
+      globalIndex += group.topics.length;
+      html += '<div style="height:12px;"></div>';
+    });
+    listEl.innerHTML = html;
 
     selectedTopics = [];
     updateSelectionUI();

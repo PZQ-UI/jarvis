@@ -211,15 +211,36 @@ def _balance_results(merged: list[dict], max_total: int = 50) -> list[dict]:
 
 
 async def fetch_hotspots(start_date: str, end_date: str) -> dict:
-    """Main entry: fetch hotspots for a date range, merge and return top 30-50."""
+    """Main entry: fetch hotspots, returning two separate groups."""
     raw_items = await fetch_all_aggregated()
     merged = merge_and_dedup(raw_items)
-    balanced = _balance_results(merged) if len(merged) > 50 else merged
+
+    # Split into social (weibo/baidu) and wechat groups
+    WECHAT_KEYS = set(WECHAT_ACCOUNTS.keys())
+    social_items = [m for m in merged if not any(p in WECHAT_KEYS for p in m["platforms"])]
+    wechat_items = [m for m in merged if any(p in WECHAT_KEYS for p in m["platforms"])]
+
+    # Social: sort by overlap, take top 20
+    social_items.sort(key=lambda x: (-x["source_count"], x["title"]))
+    social_items = social_items[:20]
+
+    # WeChat: take top 4 per account, sort by account then title
+    wechat_sorted = []
+    for key, name in WECHAT_ACCOUNTS.items():
+        account_items = [w for w in wechat_items if key in w["platforms"]][:4]
+        wechat_sorted.extend(account_items)
 
     return {
         "status": "ok",
-        "total": len(balanced),
-        "date_range": {"start": start_date, "end": end_date},
-        "topics": balanced,
-        "note": "数据来源：微博热搜 + 百度热搜 + 6大官方公众号（人民日报/新华社/光明网/半月谈/中国青年报/共青团中央）",
+        "social": {
+            "label": "🔥 微博 · 百度热榜",
+            "total": len(social_items),
+            "topics": social_items,
+        },
+        "wechat": {
+            "label": "📰 官方公众号",
+            "total": len(wechat_sorted),
+            "topics": wechat_sorted,
+        },
+        "note": "社会热点来自微博+百度；公众号来自人民日报/新华社/光明网/半月谈/中国青年报/共青团中央",
     }
