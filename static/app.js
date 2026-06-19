@@ -9,6 +9,7 @@
     for (var i = 0; i < items.length; i++) {
       items[i].onclick = function(e) {
         if (e.target.tagName === 'A') return;
+        e.preventDefault();
         var cb = this.querySelector('input[type="checkbox"]');
         toggleItem(cb, this);
       };
@@ -20,7 +21,13 @@
     var topicData = {};
     try { topicData = JSON.parse(decodeURIComponent(raw)); } catch(e) { return; }
 
-    if (!cb.checked) {
+    // Check if already selected by matching title
+    var idx = -1;
+    for (var k = 0; k < selectedTopics.length; k++) {
+      if (selectedTopics[k].title === topicData.title) { idx = k; break; }
+    }
+
+    if (idx === -1) {
       if (selectedTopics.length >= MAX_SELECTION) {
         showMessage('最多选择 ' + MAX_SELECTION + ' 个热点', 'info');
         return;
@@ -31,7 +38,7 @@
     } else {
       cb.checked = false;
       itemEl.classList.remove('selected');
-      selectedTopics = selectedTopics.filter(function(t) { return t.title !== topicData.title; });
+      selectedTopics.splice(idx, 1);
     }
     updateCount();
   }
