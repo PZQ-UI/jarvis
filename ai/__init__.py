@@ -1,0 +1,1 @@
+"""AI topic generation module."""
