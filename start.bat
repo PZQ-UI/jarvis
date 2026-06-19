@@ -48,7 +48,7 @@ echo [INFO] Checking dependencies...
 %PYTHON% -c "import fastapi, dotenv" >nul 2>&1
 if %errorlevel% neq 0 (
     echo [INFO] Installing dependencies, please wait...
-    %PYTHON% -m pip install -r requirements.txt -q --disable-pip-version-check
+    %PYTHON% -m pip install -r requirements.txt --no-cache-dir --disable-pip-version-check
     if %errorlevel% neq 0 (
         echo [ERROR] Failed to install dependencies.
         echo Try running: %PYTHON% -m pip install -r requirements.txt
