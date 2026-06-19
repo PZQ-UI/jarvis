@@ -52,13 +52,15 @@ async def api_fetch(request: Request):
 
     try:
         result = await fetch_hotspots(start_date, end_date)
-        if result["total"] == 0:
+        total = result["social"]["total"] + result["wechat"]["total"]
+        if total == 0:
             return {
                 "status": "error",
                 "message": "该日期范围暂无数据。各平台热搜榜通常仅显示当日数据，建议选择近期日期。"
             }
-        # Save to history
-        save_fetch_result(start_date, end_date, result["topics"])
+        # Save to history (combine both groups)
+        all_topics = result["social"]["topics"] + result["wechat"]["topics"]
+        save_fetch_result(start_date, end_date, all_topics)
         return result
     except Exception as e:
         return {"status": "error", "message": f"数据抓取失败: {str(e)}。请稍后重试。"}
