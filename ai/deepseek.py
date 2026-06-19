@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import time
 
 
 def get_client():
@@ -48,6 +50,11 @@ def generate_topics(hotspots: list[dict]) -> list[dict]:
     Returns:
         List of generated topic dicts with title, background, option_a, option_b fields.
     """
+    if not hotspots:
+        return []
+
+    from openai import APIStatusError, APITimeoutError, APIConnectionError, RateLimitError
+
     client = get_client()
 
     hotspot_texts = []
@@ -57,34 +64,38 @@ def generate_topics(hotspots: list[dict]) -> list[dict]:
 
     user_message = "请为以下热点生成热议话题：\n\n" + "\n".join(hotspot_texts)
 
-    try:
-        response = client.chat.completions.create(
-            model="deepseek-chat",
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_message},
-            ],
-            temperature=0.8,
-            max_tokens=4096,
-        )
-    except Exception:
-        # Retry once
-        import time
-        time.sleep(2)
-        response = client.chat.completions.create(
-            model="deepseek-chat",
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_message},
-            ],
-            temperature=0.8,
-            max_tokens=4096,
-        )
+    last_error = None
+    for attempt in range(2):
+        try:
+            response = client.chat.completions.create(
+                model="deepseek-chat",
+                messages=[
+                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "user", "content": user_message},
+                ],
+                temperature=0.8,
+                max_tokens=4096,
+            )
+            break
+        except (RateLimitError, APITimeoutError, APIConnectionError) as e:
+            last_error = e
+            if attempt == 0:
+                time.sleep(2)
+            continue
+        except APIStatusError as e:
+            if e.status_code >= 500:
+                last_error = e
+                if attempt == 0:
+                    time.sleep(2)
+                    continue
+            raise
+    else:
+        raise last_error
 
     raw = response.choices[0].message.content.strip()
-    # Remove markdown code fences if present
-    if raw.startswith("```"):
-        lines = raw.split("\n")
-        raw = "\n".join(lines[1:-1])
+    # Robustly extract JSON from markdown code fences
+    match = re.search(r"```(?:json)?\s*\n?(.*?)\n?```", raw, re.DOTALL)
+    if match:
+        raw = match.group(1).strip()
     topics = json.loads(raw)
     return topics
