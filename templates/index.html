@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS — 热点助手</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <span class="header-logo">🤖 JARVIS</span>
+        <span class="header-version">热点助手 v1.0</span>
+    </div>
+
+    <!-- Greeting -->
+    <div class="greeting-card">
+        <div class="label">JARVIS 说：</div>
+        <div class="text">{{ greeting }}</div>
+    </div>
+
+    <!-- Date Range Selector -->
+    <div class="date-row">
+        <label>📅 选择时间范围：</label>
+        <input type="date" id="start-date">
+        <span class="sep">至</span>
+        <input type="date" id="end-date">
+        <button id="btn-fetch" class="btn btn-primary">🔍 开始抓取</button>
+    </div>
+
+    <!-- Message Area -->
+    <div id="message-area"></div>
+
+    <!-- Hotspot List -->
+    <div class="section-header">
+        <h2>🔥 热点榜单</h2>
+        <span class="selected-count" id="selected-count">已选 <span>0</span> 个</span>
+    </div>
+    <div class="hotspot-list" id="hotspot-list">
+        <p style="padding:40px;text-align:center;color:#bbb;">选择日期范围后点击「开始抓取」获取热点</p>
+    </div>
+
+    <!-- Generate Button -->
+    <button id="btn-generate" class="btn-generate" disabled>✨ 生成热议话题（请先选择1-10个热点）</button>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
