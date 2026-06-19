@@ -45,6 +45,7 @@ def init_db() -> None:
 
 
 def save_fetch_result(start_date: str, end_date: str, topics: list[dict]) -> int:
+    init_db()  # safety: ensure tables exist
     conn = get_connection()
     try:
         cursor = conn.execute(
@@ -62,6 +63,7 @@ def save_fetch_result(start_date: str, end_date: str, topics: list[dict]) -> int
 
 
 def save_generation_result(selected_topics: list[dict], generated_topics: list[dict]) -> int:
+    init_db()  # safety: ensure tables exist
     conn = get_connection()
     try:
         cursor = conn.execute(
