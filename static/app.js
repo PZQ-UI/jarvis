@@ -16,8 +16,9 @@
   }
 
   function toggleItem(cb, itemEl) {
-    var raw = itemEl.getAttribute('data-topic') || '{}';
-    var topicData = JSON.parse(raw);
+    var raw = itemEl.getAttribute('data-topic') || '';
+    var topicData = {};
+    try { topicData = JSON.parse(decodeURIComponent(raw)); } catch(e) { return; }
 
     if (!cb.checked) {
       if (selectedTopics.length >= MAX_SELECTION) {
@@ -75,6 +76,9 @@
       // Render both columns
       renderColumn('social', data.social);
       renderColumn('wechat', data.wechat);
+      setupCheckboxes();
+      selectedTopics = [];
+      updateCount();
       document.getElementById('hotspot-columns').style.display = 'flex';
       document.getElementById('bottom-bar').style.display = 'block';
       document.getElementById('empty-state').style.display = 'none';
@@ -115,7 +119,7 @@
       var overlapPct = t.overlap_percent || 0;
       var showOverlap = t.source_count >= 2;
       // Safe JSON for data attribute
-      var safe = JSON.stringify(t).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+      var safe = encodeURIComponent(JSON.stringify(t));
       html += '<div class="hotspot-item" data-topic="' + safe + '">';
       html += '<input type="checkbox">';
       html += '<div class="hotspot-body">';
