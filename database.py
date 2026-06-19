@@ -1,0 +1,73 @@
+"""SQLite database for storing hot topics and generation history."""
+import sqlite3
+import json
+from datetime import datetime
+from pathlib import Path
+
+DB_DIR = Path(__file__).parent / "data"
+DB_PATH = DB_DIR / "jarvis.db"
+
+
+def get_connection() -> sqlite3.Connection:
+    DB_DIR.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(DB_PATH))
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db() -> None:
+    conn = get_connection()
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS fetch_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            start_date TEXT NOT NULL,
+            end_date TEXT NOT NULL,
+            total_count INTEGER NOT NULL,
+            topics_json TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS generation_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            selected_topics_json TEXT NOT NULL,
+            generated_topics_json TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+
+def save_fetch_result(start_date: str, end_date: str, topics: list[dict]) -> int:
+    conn = get_connection()
+    cursor = conn.execute(
+        "INSERT INTO fetch_history (start_date, end_date, total_count, topics_json) VALUES (?, ?, ?, ?)",
+        (start_date, end_date, len(topics), json.dumps(topics, ensure_ascii=False))
+    )
+    conn.commit()
+    row_id = cursor.lastrowid
+    conn.close()
+    return row_id
+
+
+def save_generation_result(selected_topics: list[dict], generated_topics: list[dict]) -> int:
+    conn = get_connection()
+    cursor = conn.execute(
+        "INSERT INTO generation_history (selected_topics_json, generated_topics_json) VALUES (?, ?)",
+        (json.dumps(selected_topics, ensure_ascii=False),
+         json.dumps(generated_topics, ensure_ascii=False))
+    )
+    conn.commit()
+    row_id = cursor.lastrowid
+    conn.close()
+    return row_id
+
+
+def get_fetch_history(limit: int = 20) -> list[dict]:
+    conn = get_connection()
+    rows = conn.execute(
+        "SELECT * FROM fetch_history ORDER BY created_at DESC LIMIT ?", (limit,)
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
