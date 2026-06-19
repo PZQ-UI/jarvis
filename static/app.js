@@ -133,10 +133,12 @@ window.JARVIS = (function() {
     btn.textContent = '生成中...';
 
     try {
+      const modelEl = document.getElementById('model-select');
+      const model = modelEl ? modelEl.value : '';
       const resp = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ selected_topics: selectedTopics })
+        body: JSON.stringify({ selected_topics: selectedTopics, model: model })
       });
       const data = await resp.json();
 

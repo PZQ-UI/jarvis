@@ -70,6 +70,7 @@ async def api_generate(request: Request):
     try:
         body = await request.json()
         selected = body.get("selected_topics", [])
+        model = body.get("model", "")
     except Exception:
         return {"status": "error", "message": "请求格式无效"}
 
@@ -80,7 +81,7 @@ async def api_generate(request: Request):
         return {"status": "error", "message": "最多选择10个热点"}
 
     try:
-        generated = generate_topics(selected)
+        generated = generate_topics(selected, model=model)
         save_generation_result(selected, generated)
         info = get_backend_info()
         return {

@@ -63,13 +63,14 @@ SYSTEM_PROMPT = """你是一位资深的话题策划专家，擅长根据新闻�
 
 # ---- Topic Generation ----
 
-def generate_topics(hotspots: list[dict]) -> list[dict]:
+def generate_topics(hotspots: list[dict], model: str = "") -> list[dict]:
     """Generate debate topics from selected hotspots.
 
     Auto-detects backend: DeepSeek API (if key set) or local Ollama (free).
 
     Args:
         hotspots: List of selected hotspot dicts with 'title' and 'platform_display'.
+        model: Optional model override (e.g. 'qwen2.5:7b', 'deepseek-r1:8b').
 
     Returns:
         List of generated topic dicts with title, background, option_a, option_b.
@@ -80,7 +81,8 @@ def generate_topics(hotspots: list[dict]) -> list[dict]:
     from openai import APIStatusError, APITimeoutError, APIConnectionError, RateLimitError
     from openai import OpenAI
 
-    backend, api_key, base_url, model = _get_backend()
+    backend, api_key, base_url, default_model = _get_backend()
+    model = model or default_model
 
     client = OpenAI(api_key=api_key, base_url=base_url)
 
