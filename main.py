@@ -11,7 +11,7 @@ from fastapi.templating import Jinja2Templates
 
 from database import init_db, save_fetch_result, save_generation_result, get_fetch_history
 from scraper.fetcher import fetch_hotspots
-from ai.deepseek import generate_topics
+from ai.deepseek import generate_topics, get_backend_info
 
 # Load environment
 load_dotenv()
@@ -79,19 +79,26 @@ async def api_generate(request: Request):
     if len(selected) > 10:
         return {"status": "error", "message": "最多选择10个热点"}
 
-    if not os.getenv("DEEPSEEK_API_KEY"):
-        return {"status": "error", "message": "DeepSeek API Key 未配置，请在 .env 文件中设置 DEEPSEEK_API_KEY"}
-
     try:
         generated = generate_topics(selected)
         save_generation_result(selected, generated)
-        return {"status": "ok", "topics": generated}
+        info = get_backend_info()
+        return {
+            "status": "ok",
+            "topics": generated,
+            "backend": info,
+        }
     except json.JSONDecodeError:
         return {"status": "error", "message": "AI 返回格式异常，请重试"}
     except Exception as e:
         error_msg = str(e)
+        if "Connection refused" in error_msg or "Connection error" in error_msg:
+            return {
+                "status": "error",
+                "message": "无法连接本地 Ollama。请确保已安装并启动 Ollama。\n下载地址: https://ollama.com\n安装后运行: ollama pull qwen2.5:7b"
+            }
         if "API key" in error_msg.lower() or "authentication" in error_msg.lower():
-            return {"status": "error", "message": "DeepSeek API Key 无效或已过期，请检查配置"}
+            return {"status": "error", "message": "DeepSeek API Key 无效或已过期，请检查配置。也可以不填 Key，安装 Ollama 免费使用。"}
         return {"status": "error", "message": f"话题生成失败: {error_msg}。请稍后重试。"}
 
 

@@ -1,4 +1,4 @@
-"""DeepSeek API client for generating debate topics from hot spots."""
+"""AI client for generating debate topics — supports DeepSeek API and local Ollama."""
 from __future__ import annotations
 
 import json
@@ -7,15 +7,35 @@ import re
 import time
 
 
-def get_client():
-    from openai import OpenAI
+# ---- Backend detection ----
 
-    api_key = os.getenv("DEEPSEEK_API_KEY")
-    base_url = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1")
-    if not api_key:
-        raise ValueError("DEEPSEEK_API_KEY environment variable not set")
-    return OpenAI(api_key=api_key, base_url=base_url)
+def _get_backend() -> tuple[str, str, str]:
+    """Detect which AI backend to use.
 
+    Returns: (backend_name, api_key, base_url, model)
+    - DeepSeek if DEEPSEEK_API_KEY is set
+    - Ollama if available locally
+    """
+    deepseek_key = os.getenv("DEEPSEEK_API_KEY", "").strip()
+    if deepseek_key and deepseek_key != "sk-your-deepseek-api-key":
+        return (
+            "deepseek",
+            deepseek_key,
+            os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1"),
+            "deepseek-chat",
+        )
+
+    # Fallback to Ollama
+    ollama_host = os.getenv("OLLAMA_HOST", "http://localhost:11434/v1")
+    return (
+        "ollama",
+        "ollama",  # Ollama doesn't require a real API key
+        ollama_host,
+        os.getenv("OLLAMA_MODEL", "qwen2.5:7b"),
+    )
+
+
+# ---- System Prompt ----
 
 SYSTEM_PROMPT = """你是一位资深的话题策划专家，擅长根据新闻热点设计引人参与的热议话题。
 
@@ -41,21 +61,28 @@ SYSTEM_PROMPT = """你是一位资深的话题策划专家，擅长根据新闻�
 直接返回JSON数组，不要包含任何其他文字。"""
 
 
+# ---- Topic Generation ----
+
 def generate_topics(hotspots: list[dict]) -> list[dict]:
-    """Generate debate topics from selected hotspots using DeepSeek API.
+    """Generate debate topics from selected hotspots.
+
+    Auto-detects backend: DeepSeek API (if key set) or local Ollama (free).
 
     Args:
-        hotspots: List of selected hotspot dicts with 'title' and 'platform_display' fields.
+        hotspots: List of selected hotspot dicts with 'title' and 'platform_display'.
 
     Returns:
-        List of generated topic dicts with title, background, option_a, option_b fields.
+        List of generated topic dicts with title, background, option_a, option_b.
     """
     if not hotspots:
         return []
 
     from openai import APIStatusError, APITimeoutError, APIConnectionError, RateLimitError
+    from openai import OpenAI
 
-    client = get_client()
+    backend, api_key, base_url, model = _get_backend()
+
+    client = OpenAI(api_key=api_key, base_url=base_url)
 
     hotspot_texts = []
     for i, h in enumerate(hotspots, 1):
@@ -68,7 +95,7 @@ def generate_topics(hotspots: list[dict]) -> list[dict]:
     for attempt in range(2):
         try:
             response = client.chat.completions.create(
-                model="deepseek-chat",
+                model=model,
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": user_message},
@@ -99,3 +126,13 @@ def generate_topics(hotspots: list[dict]) -> list[dict]:
         raw = match.group(1).strip()
     topics = json.loads(raw)
     return topics
+
+
+def get_backend_info() -> dict:
+    """Return info about the current AI backend for display."""
+    backend, api_key, base_url, model = _get_backend()
+    return {
+        "backend": backend,
+        "model": model,
+        "free": backend == "ollama",
+    }
