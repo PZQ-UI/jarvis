@@ -190,26 +190,6 @@ def merge_and_dedup(raw_items: list[dict], similarity_threshold: float = 0.45) -
     return result
 
 
-def _balance_results(merged: list[dict], max_total: int = 50) -> list[dict]:
-    """Balance results: top cross-platform items + articles from each WeChat account."""
-    cross = [m for m in merged if m["source_count"] >= 2]
-    single = [m for m in merged if m["source_count"] == 1]
-
-    # Take top cross-platform items (up to 25)
-    selected = cross[:25]
-
-    # For single-source items, take at most 4 from each platform to ensure diversity
-    seen = {}
-    for item in single:
-        plat = item["platforms"][0]
-        seen.setdefault(plat, 0)
-        if seen[plat] < 4 and len(selected) < max_total:
-            selected.append(item)
-            seen[plat] += 1
-
-    return selected
-
-
 async def fetch_hotspots(start_date: str, end_date: str) -> dict:
     """Main entry: fetch hotspots, returning two separate groups."""
     raw_items = await fetch_all_aggregated()
@@ -220,14 +200,14 @@ async def fetch_hotspots(start_date: str, end_date: str) -> dict:
     social_items = [m for m in merged if not any(p in WECHAT_KEYS for p in m["platforms"])]
     wechat_items = [m for m in merged if any(p in WECHAT_KEYS for p in m["platforms"])]
 
-    # Social: sort by overlap, take top 20
+    # Social: sort by overlap, take top 40
     social_items.sort(key=lambda x: (-x["source_count"], x["title"]))
-    social_items = social_items[:20]
+    social_items = social_items[:40]
 
-    # WeChat: take top 4 per account, sort by account then title
+    # WeChat: take top 6 per account, sort by account order
     wechat_sorted = []
     for key, name in WECHAT_ACCOUNTS.items():
-        account_items = [w for w in wechat_items if key in w["platforms"]][:4]
+        account_items = [w for w in wechat_items if key in w["platforms"]][:6]
         wechat_sorted.extend(account_items)
 
     return {
