@@ -1,4 +1,4 @@
-"""Hot topic fetcher — aggregation API + direct parsing with dedup."""
+"""Hot topic fetcher — multi-source aggregation with dedup."""
 import re
 import asyncio
 import httpx
@@ -7,68 +7,151 @@ from bs4 import BeautifulSoup
 # Platform display configs
 PLATFORM_CONFIG = {
     "weibo":    {"name": "微博", "color": "#ff6b6b", "domain": "weibo.com"},
-    "douyin":   {"name": "抖音", "color": "#00c853", "domain": "douyin.com"},
-    "xiaohongshu": {"name": "小红书", "color": "#ff2442", "domain": "xiaohongshu.com"},
     "zhihu":    {"name": "知乎", "color": "#0066cc", "domain": "zhihu.com"},
-    "weixin":   {"name": "公众号", "color": "#ff6600", "domain": "mp.weixin.qq.com"},
+    "baidu":    {"name": "百度", "color": "#3388ff", "domain": "baidu.com"},
 }
 
-# Tophub platform mapping
-TOPHUB_PLATFORM_IDS = {
-    "weibo": "KqndgxeLl9",
-    "douyin": "8oKkgnge6W",
-    "xiaohongshu": "nRO16gkRQP",
-    "zhihu": "mproPCPT0q",
-    "weixin": "2qLoGowaqR",
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/plain, */*",
+    "Referer": "https://weibo.com/",
 }
 
-async def fetch_from_tophub(client: httpx.AsyncClient, platform: str, timeout: float = 15.0) -> list[dict]:
-    """Fetch hot topics from tophub.today for a given platform."""
-    platform_id = TOPHUB_PLATFORM_IDS.get(platform)
-    if not platform_id:
-        return []
 
-    url = f"https://tophub.today/n/{platform_id}"
+async def fetch_weibo(client: httpx.AsyncClient) -> list[dict]:
+    """Fetch hot topics from Weibo hot search API."""
     try:
-        resp = await client.get(url, timeout=timeout)
+        resp = await client.get(
+            "https://weibo.com/ajax/side/hotSearch",
+            timeout=15.0,
+        )
         resp.raise_for_status()
-        return _parse_tophub_html(resp.text, platform)
-    except (httpx.HTTPError, asyncio.TimeoutError) as e:
-        print(f"[tophub] Failed to fetch {platform}: {e}")
+        data = resp.json()
+        if not data.get("ok", False) and data.get("data") is None:
+            return []
+
+        realtime = data.get("data", {}).get("realtime", [])
+        items = []
+        for item in realtime:
+            word = item.get("word", "").strip()
+            if word and not item.get("flag", 0):
+                items.append({
+                    "title": word,
+                    "platform": "weibo",
+                    "url": f"https://s.weibo.com/weibo?q={word}",
+                })
+        return items
+    except Exception as e:
+        print(f"[weibo] Error: {e}")
         return []
 
 
-def _parse_tophub_html(html: str, platform: str) -> list[dict]:
-    """Parse tophub.today HTML table to extract hot topic items."""
-    soup = BeautifulSoup(html, "html.parser")
-    items = []
-    rows = soup.select("table.table tbody tr")
-    for row in rows:
-        link = row.select_one("td a")
-        if link:
-            title = link.get_text(strip=True)
-            if title:
+async def fetch_baidu(client: httpx.AsyncClient) -> list[dict]:
+    """Fetch hot topics from Baidu hot search page."""
+    try:
+        resp = await client.get(
+            "https://top.baidu.com/board?tab=realtime",
+            timeout=15.0,
+        )
+        resp.raise_for_status()
+        soup = BeautifulSoup(resp.text, "html.parser")
+        items = []
+
+        # Primary selector for Baidu hot list items
+        cards = soup.select(".category-wrap_iQLoo")
+        if not cards:
+            cards = soup.select('[class*="category-wrap"]')
+
+        for card in cards:
+            # Find the title text
+            title_el = (
+                card.select_one('[class*="title"]')
+                or card.select_one(".c-single-text-ellipsis")
+                or card.select_one("a")
+            )
+            if not title_el:
+                continue
+
+            text = title_el.get_text(strip=True)
+            # Remove leading numeric hot index
+            text = re.sub(r"^\d+", "", text)
+            text = text.strip()
+            if text and len(text) >= 2:
                 items.append({
-                    "title": title,
-                    "platform": platform,
-                    "url": link.get("href", ""),
+                    "title": text,
+                    "platform": "baidu",
+                    "url": "",
                 })
-    return items
+        return items
+    except Exception as e:
+        print(f"[baidu] Error: {e}")
+        return []
+
+
+async def fetch_zhihu(client: httpx.AsyncClient) -> list[dict]:
+    """Fetch hot topics from Zhihu hot list page."""
+    try:
+        headers = {**HEADERS, "Referer": "https://www.zhihu.com/"}
+        resp = await client.get(
+            "https://www.zhihu.com/hot",
+            timeout=15.0,
+            headers=headers,
+            follow_redirects=True,
+        )
+        resp.raise_for_status()
+
+        # Try to extract initial data from the page
+        import json
+        match = re.search(r'"hotList":(\[.+?\])', resp.text)
+        if match:
+            hot_list = json.loads(match.group(1))
+            items = []
+            for item in hot_list:
+                target = item.get("target", {})
+                title = target.get("title", "").strip()
+                if title:
+                    items.append({
+                        "title": title,
+                        "platform": "zhihu",
+                        "url": target.get("url", ""),
+                    })
+            return items
+
+        # Fallback: parse HTML
+        soup = BeautifulSoup(resp.text, "html.parser")
+        items = []
+        for card in soup.select(".HotList-item"):
+            title_el = card.select_one('[class*="title"]') or card.select_one("h2")
+            if title_el:
+                text = title_el.get_text(strip=True)
+                if text:
+                    items.append({
+                        "title": text,
+                        "platform": "zhihu",
+                        "url": "",
+                    })
+        return items
+    except Exception as e:
+        print(f"[zhihu] Error: {e}")
+        return []
 
 
 async def fetch_all_aggregated(timeout: float = 30.0) -> list[dict]:
-    """Fetch hot topics from all platforms via tophub.today."""
-    async with httpx.AsyncClient(
-        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
-    ) as client:
-        platforms = list(PLATFORM_CONFIG.keys())
-        tasks = [fetch_from_tophub(client, p, timeout) for p in platforms]
+    """Fetch hot topics from all available platforms."""
+    async with httpx.AsyncClient(headers=HEADERS) as client:
+        tasks = [
+            fetch_weibo(client),
+            fetch_baidu(client),
+            fetch_zhihu(client),
+        ]
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
+    platforms = list(PLATFORM_CONFIG.keys())
     all_items = []
     for platform, result in zip(platforms, results):
         if isinstance(result, list):
             all_items.extend(result)
+            print(f"[scraper] {PLATFORM_CONFIG[platform]['name']}: {len(result)} items")
         else:
             print(f"[scraper] Error fetching {platform}: {result}")
 
@@ -79,7 +162,7 @@ def _normalize_title(title: str) -> str:
     """Normalize title for similarity comparison."""
     text = re.sub(r"[#＃\s]+", "", title)
     text = re.sub(r"[【】\[\]「」『』]", "", text)
-    text = re.sub(r"[\U0001F300-\U0001FAFF]", "", text, flags=re.UNICODE)  # remove emojis
+    text = re.sub(r"[\U0001F300-\U0001FAFF]", "", text, flags=re.UNICODE)
     return text.strip().lower()
 
 
@@ -98,7 +181,7 @@ def _title_similarity(a: str, b: str) -> float:
 
 def merge_and_dedup(raw_items: list[dict], similarity_threshold: float = 0.45) -> list[dict]:
     """Merge duplicate topics across platforms, compute overlap weight."""
-    clusters: list[dict] = []  # {title, platforms: list[str], items: list}
+    clusters: list[dict] = []
 
     for item in raw_items:
         matched = False
@@ -108,7 +191,6 @@ def merge_and_dedup(raw_items: list[dict], similarity_threshold: float = 0.45) -
                 if item["platform"] not in cluster["platforms"]:
                     cluster["platforms"].append(item["platform"])
                 cluster["items"].append(item)
-                # Keep the shorter title as canonical (usually cleaner)
                 if len(item["title"]) < len(cluster["title"]):
                     cluster["title"] = item["title"]
                 matched = True
@@ -141,21 +223,19 @@ def merge_and_dedup(raw_items: list[dict], similarity_threshold: float = 0.45) -
 async def fetch_hotspots(start_date: str, end_date: str) -> dict:
     """Main entry: fetch hotspots for a date range, merge and return top 20-40.
 
-    Note: start_date/end_date are currently stored for future historical lookup.
-    Most data sources only provide current/live rankings.
+    Note: start_date/end_date are stored for future historical lookup.
+    Hot search platforms typically only provide current/live rankings.
     """
     raw_items = await fetch_all_aggregated()
     merged = merge_and_dedup(raw_items)
 
     if len(merged) > 40:
         merged = merged[:40]
-    elif len(merged) < 20:
-        pass  # return whatever we have
 
     return {
         "status": "ok",
         "total": len(merged),
         "date_range": {"start": start_date, "end": end_date},
         "topics": merged,
-        "note": "Data aggregated from tophub.today. Historical data may be limited." if not raw_items else None,
+        "note": "数据来源：微博热搜、百度热搜、知乎热榜。抖音/小红书/公众号需应用内访问，暂不支持直接抓取。" if not raw_items else "数据来源：微博热搜、百度热搜、知乎热榜。抖音/小红书/公众号需应用内访问，暂不支持直接抓取。",
     }
