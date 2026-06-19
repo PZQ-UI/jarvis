@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from database import init_db, save_fetch_result, save_generation_result
+from database import init_db, save_fetch_result, save_generation_result, get_fetch_history
 from scraper.fetcher import fetch_hotspots
 from ai.deepseek import generate_topics
 
@@ -104,7 +104,6 @@ async def topics_page(request: Request):
 @app.get("/api/history")
 async def api_history():
     """Return recent fetch history."""
-    from database import get_fetch_history
     rows = get_fetch_history(limit=10)
     return {"status": "ok", "history": rows}
 
