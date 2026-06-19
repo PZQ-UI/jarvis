@@ -134,12 +134,16 @@ def merge_and_dedup(raw_items: list[dict], similarity_threshold: float = 0.45) -
             "source_count": len(c["platforms"]),
         })
 
-    result.sort(key=lambda x: (-x["overlap_ratio"], -x["source_count"]))
+    result.sort(key=lambda x: -x["source_count"])
     return result
 
 
 async def fetch_hotspots(start_date: str, end_date: str) -> dict:
-    """Main entry: fetch hotspots for a date range, merge and return top 20-40."""
+    """Main entry: fetch hotspots for a date range, merge and return top 20-40.
+
+    Note: start_date/end_date are currently stored for future historical lookup.
+    Most data sources only provide current/live rankings.
+    """
     raw_items = await fetch_all_aggregated()
     merged = merge_and_dedup(raw_items)
 
