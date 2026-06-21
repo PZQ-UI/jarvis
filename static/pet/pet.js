@@ -122,10 +122,12 @@ function init() {
     typingTimer = setTimeout(function() { typing = false; if (!dancing) { setGif('idle'); scheduleIdle(); } }, 2000);
   });
 
-  // Screenshot detection: Play screenshot GIF on PrintScreen or Win+Shift+S
-  document.addEventListener('keyup', function(e) {
-    if (e.key === 'PrintScreen' || (e.key === 's' && (e.ctrlKey || e.metaKey) && e.shiftKey)) {
-      doAction('screenshot');
+  // Screenshot detection: detect window losing focus (screenshot tools steal focus)
+  var lastFocus = Date.now();
+  window.addEventListener('blur', function() { lastFocus = Date.now(); });
+  window.addEventListener('focus', function() {
+    if (Date.now() - lastFocus < 8000 && Date.now() - lastFocus > 200) {
+      doAction('screenshot', 3000);  // play for 3 seconds then stop
     }
   });
 
@@ -217,7 +219,7 @@ function startWalk(goLeft) {
   }, 8000);
 }
 
-function doAction(name) {
+function doAction(name, autoStopMs) {
   // Stop dance/BGM if currently dancing
   if (dancing) {
     dancing = false; actionLocked = false;
@@ -228,7 +230,7 @@ function doAction(name) {
   if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
   if (moveInterval) { clearInterval(moveInterval); moveInterval = null; walking = false; }
   setGif(name);
-  // Screenshot loops until capture ends
+  // Screenshot loops until capture ends (or auto-stops for system screenshot)
   if (name === 'screenshot') {
     var keepScreenshot = setInterval(function() { setGif('screenshot'); }, 2500);
     var origStop = stopScreenshotGif;
@@ -237,12 +239,16 @@ function doAction(name) {
       origStop();
       stopScreenshotGif = origStop;
     };
+    if (autoStopMs) {
+      setTimeout(function() { stopScreenshotGif(); }, autoStopMs);
+    }
     return;
   }
+  var duration = autoStopMs || 4000;
   setTimeout(function() {
     actionLocked = false;
     if (!dancing) { setGif('idle'); scheduleIdle(); }
-  }, 4000);
+  }, duration);
 }
 
 function stopScreenshotGif() {
