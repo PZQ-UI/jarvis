@@ -140,7 +140,12 @@ function init() {
 
 // === GIF control ===
 function setGif(name) {
-  img.src = PATH + (gifs[name] || DEFAULT_GIFS[name] || DEFAULT_GIFS['idle']);
+  var src = gifs[name] || DEFAULT_GIFS[name] || DEFAULT_GIFS['idle'];
+  if (src.indexOf('blob:') === 0 || src.indexOf('http') === 0) {
+    img.src = src;
+  } else {
+    img.src = PATH + src;
+  }
 }
 
 // === Position ===
@@ -358,7 +363,7 @@ function browseGifs(action) {
     var item = document.createElement('div');
     item.style.cssText = 'width:90px;height:90px;border:2px solid #eee;border-radius:8px;overflow:hidden;cursor:pointer;';
     item.onclick = function() {
-      gifs[action] = f;
+      gifs[action] = f.replace(PATH, '');
       saveGifs();
       if (!dancing) setGif(action);
       overlay.remove();
