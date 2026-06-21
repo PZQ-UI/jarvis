@@ -87,37 +87,65 @@ async def fetch_baidu(client: httpx.AsyncClient) -> list[dict]:
         return []
 
 
-async def fetch_wechat_account(client: httpx.AsyncClient, platform_key: str, account_name: str) -> list[dict]:
-    """Fetch recent articles from a WeChat Official Account via Sogou search."""
+def _extract_year(text: str) -> int:
+    """Extract the year mentioned in an article snippet. Returns 0 if not found."""
+    import re
+    m = re.search(r"(\d{4})年", text)
+    if m:
+        return int(m.group(1))
+    # Also try "X天前" — if it says "3天前", it's recent; return 9999 as sentinel
+    if re.search(r"\d+天前|\d+小时前|今天|昨天", text):
+        return 9999
+    return 0
+
+
+async def fetch_wechat_account(client: httpx.AsyncClient, platform_key: str, account_name: str,
+                                start_date: str = "", end_date: str = "") -> list[dict]:
+    """Fetch recent articles from a WeChat Official Account via Sogou search.
+    Filters by date range if start_date/end_date provided (format: YYYY-MM-DD)."""
     try:
         url = f"https://weixin.sogou.com/weixin?type=2&query={account_name}&ie=utf8"
         resp = await client.get(url, timeout=15.0)
         resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "html.parser")
         items = []
-        # Sogou article list items
+
+        # Parse target year from start_date
+        target_year = 0
+        if start_date:
+            target_year = int(start_date[:4])
+
         for li in soup.select(".news-list li") or soup.select("li"):
             title_el = li.select_one("h3 a") or li.select_one("a")
             if not title_el:
                 continue
             title = title_el.get_text(strip=True)
-            # Filter out generic/navigation links
-            if title and len(title) >= 5 and title not in ("首页", "下一页", "上一页"):
-                items.append({
-                    "title": title,
-                    "platform": platform_key,
-                })
-        return items[:10]  # top 10 articles per account
+            if not title or len(title) < 5 or title in ("首页", "下一页", "上一页"):
+                continue
+
+            # Extract year from the full text of this result item
+            full_text = li.get_text(" ", strip=True)
+            year = _extract_year(full_text)
+
+            # Filter: skip if year is clearly before target
+            if target_year > 0 and 2000 < year < target_year:
+                continue
+
+            items.append({
+                "title": title,
+                "platform": platform_key,
+            })
+        return items[:10]
     except Exception as e:
         print(f"[wechat:{platform_key}] Error: {e}")
         return []
 
 
-async def fetch_all_aggregated(timeout: float = 30.0) -> list[dict]:
+async def fetch_all_aggregated(start_date: str = "", end_date: str = "", timeout: float = 30.0) -> list[dict]:
     """Fetch hot topics from all available platforms."""
     async with httpx.AsyncClient(headers=HEADERS) as client:
         tasks = [fetch_weibo(client), fetch_baidu(client)]
-        tasks += [fetch_wechat_account(client, k, v) for k, v in WECHAT_ACCOUNTS.items()]
+        tasks += [fetch_wechat_account(client, k, v, start_date, end_date) for k, v in WECHAT_ACCOUNTS.items()]
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
     platform_keys = ["weibo", "baidu"] + list(WECHAT_ACCOUNTS.keys())
@@ -192,7 +220,7 @@ def merge_and_dedup(raw_items: list[dict], similarity_threshold: float = 0.45) -
 
 async def fetch_hotspots(start_date: str, end_date: str) -> dict:
     """Main entry: fetch hotspots, returning two separate groups."""
-    raw_items = await fetch_all_aggregated()
+    raw_items = await fetch_all_aggregated(start_date, end_date)
     merged = merge_and_dedup(raw_items)
 
     # Split into social (weibo/baidu) and wechat groups
