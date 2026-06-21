@@ -72,7 +72,7 @@ function playEdgeAnimation(edge) {
   var loop = setInterval(function() {
     if (!edgeLooping) { clearInterval(loop); return; }
     setGif(edge === 'bottom' ? 'edgeBottom' : 'edgeSide');
-  }, 3000);
+  }, 5000);
 }
 
 function stopEdgeLoop() {
