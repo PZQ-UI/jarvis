@@ -185,10 +185,10 @@ function startWalk(goLeft) {
     setGif('walk2');
     el.style.transform = 'scaleX(1)';
   }
-  var dist = 120 + Math.random() * 200;
+  var dist = 160 + Math.random() * 240;
   var targetX = goLeft ? x - dist : x + dist;
   targetX = Math.max(0, Math.min(targetX, window.innerWidth - size));
-  var steps = 30;
+  var steps = 40;
   var dx = (targetX - x) / steps;
   var step = 0;
   if (moveInterval) clearInterval(moveInterval);
@@ -207,7 +207,7 @@ function startWalk(goLeft) {
   setTimeout(function() {
     if (moveInterval) { clearInterval(moveInterval); moveInterval = null; }
     if (walking) { walking = false; setGif('idle'); scheduleIdle(); }
-  }, 5000);
+  }, 6000);
 }
 
 function doAction(name, autoStopMs) {
