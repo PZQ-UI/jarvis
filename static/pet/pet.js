@@ -122,13 +122,9 @@ function init() {
     typingTimer = setTimeout(function() { typing = false; if (!dancing) { setGif('idle'); scheduleIdle(); } }, 2000);
   });
 
-  // Screenshot detection: detect window losing focus (screenshot tools steal focus)
-  var lastFocus = Date.now();
-  window.addEventListener('blur', function() { lastFocus = Date.now(); });
-  window.addEventListener('focus', function() {
-    if (Date.now() - lastFocus < 8000 && Date.now() - lastFocus > 200) {
-      doAction('screenshot', 3000);  // play for 3 seconds then stop
-    }
+  // Screenshot detection: play GIF when window loses focus (screenshot tool activates)
+  window.addEventListener('blur', function() {
+    doAction('screenshot', 3000);
   });
 
   document.addEventListener('click', function() { hideMenu(); });
