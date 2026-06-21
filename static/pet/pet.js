@@ -6,6 +6,7 @@ var x, y, size = 180, volume = 0.6;
 var dancing = false;
 var isDragging = false, wasDragged = false, dragX, dragY;
 var actionLocked = false;
+var typing = false;
 var idleTimer, bgmName = 'music.mp3';
 
 // GIF mapping (loaded from localStorage or defaults)
@@ -112,11 +113,21 @@ function init() {
 
   // Typing detection: any keypress triggers typing GIF
   var typingTimer;
-  document.addEventListener('keydown', function() {
+  document.addEventListener('keydown', function(e) {
     if (dancing) return;
+    // Ignore modifier keys alone
+    if (['Shift','Control','Alt','Meta','CapsLock','Tab','Escape'].indexOf(e.key) >= 0) return;
+    typing = true;
     setGif('typing');
     if (typingTimer) clearTimeout(typingTimer);
-    typingTimer = setTimeout(function() { if (!dancing) setGif('idle'); }, 1500);
+    typingTimer = setTimeout(function() { typing = false; if (!dancing) { setGif('idle'); scheduleIdle(); } }, 2000);
+  });
+
+  // Screenshot detection: Play screenshot GIF on PrintScreen or Win+Shift+S
+  document.addEventListener('keyup', function(e) {
+    if (e.key === 'PrintScreen' || (e.key === 's' && (e.ctrlKey || e.metaKey) && e.shiftKey)) {
+      doAction('screenshot');
+    }
   });
 
   document.addEventListener('click', function() { hideMenu(); });
@@ -153,18 +164,16 @@ var walking = false;
 function scheduleIdle() {
   if (idleTimer) clearTimeout(idleTimer);
   idleTimer = setTimeout(function() {
-    if (dancing || isDragging || walking) { scheduleIdle(); return; }
-    var acts = ['idle','walk'];
+    if (dancing || isDragging || walking || typing) { scheduleIdle(); return; }
+    var acts = ['idle','walkLeft','walkRight'];
     var pick = acts[Math.floor(Math.random()*acts.length)];
     if (pick === 'idle') { setGif('idle'); scheduleIdle(); return; }
-    // Walk: pick direction, move X px over duration
-    startWalk();
+    startWalk(pick === 'walkLeft');
   }, 7000 + Math.random()*10000);
 }
 
-function startWalk() {
+function startWalk(goLeft) {
   walking = true;
-  var goLeft = Math.random() < 0.5;
   if (goLeft) {
     setGif('walk1');
     el.style.transform = 'scaleX(1)';
@@ -172,7 +181,6 @@ function startWalk() {
     setGif('walk2');
     el.style.transform = 'scaleX(-1)';
   }
-  // Move 80-200px in chosen direction over 3 seconds
   var dist = 80 + Math.random() * 120;
   var targetX = goLeft ? x - dist : x + dist;
   targetX = Math.max(0, Math.min(targetX, window.innerWidth - size));
@@ -182,15 +190,14 @@ function startWalk() {
   var moveWalk = setInterval(function() {
     step++;
     x += dx;
+    updatePos();
     if (step >= steps) {
       clearInterval(moveWalk);
       walking = false;
       setGif('idle');
       scheduleIdle();
     }
-    updatePos();
   }, 100);
-  // Safety timeout
   setTimeout(function() { clearInterval(moveWalk); if (walking) { walking = false; setGif('idle'); scheduleIdle(); } }, 5000);
 }
 
@@ -262,6 +269,7 @@ function hideMenu() { if (menu) { menu.remove(); menu = null; } }
 // === Desktop Screenshot with area selection ===
 function desktopScreenshot() {
   hideMenu();
+  doAction('screenshot');
   // Create overlay
   var overlay = document.createElement('div');
   overlay.id = 'screenshot-overlay';
