@@ -109,11 +109,14 @@ function init() {
 
   el.addEventListener('contextmenu', function(e) { e.preventDefault(); showMenu(e.clientX, e.clientY); });
 
-  var ci = document.getElementById('chat-input');
-  if (ci) {
-    ci.addEventListener('focus', function() { if (!dancing) setGif('typing'); });
-    ci.addEventListener('blur', function() { if (!dancing) setGif('idle'); });
-  }
+  // Typing detection: any keypress triggers typing GIF
+  var typingTimer;
+  document.addEventListener('keydown', function() {
+    if (dancing) return;
+    setGif('typing');
+    if (typingTimer) clearTimeout(typingTimer);
+    typingTimer = setTimeout(function() { if (!dancing) setGif('idle'); }, 1500);
+  });
 
   document.addEventListener('click', function() { hideMenu(); });
   scheduleIdle();
@@ -126,12 +129,7 @@ function init() {
 
 // === GIF control ===
 function setGif(name) {
-  if (name === 'walk') {
-    walkToggle = !walkToggle;
-    img.src = PATH + (gifs[walkToggle ? 'walk1' : 'walk2'] || DEFAULT_GIFS[walkToggle ? 'walk1' : 'walk2']);
-  } else {
-    img.src = PATH + (gifs[name] || DEFAULT_GIFS[name] || DEFAULT_GIFS['idle']);
-  }
+  img.src = PATH + (gifs[name] || DEFAULT_GIFS[name] || DEFAULT_GIFS['idle']);
 }
 
 // === Position ===
@@ -149,16 +147,50 @@ function stopDance() {
 }
 
 // === Idle cycle ===
+var walking = false;
+
 function scheduleIdle() {
   if (idleTimer) clearTimeout(idleTimer);
   idleTimer = setTimeout(function() {
-    if (dancing || isDragging) { scheduleIdle(); return; }
+    if (dancing || isDragging || walking) { scheduleIdle(); return; }
     var acts = ['idle','walk'];
     var pick = acts[Math.floor(Math.random()*acts.length)];
     if (pick === 'idle') { setGif('idle'); scheduleIdle(); return; }
-    setGif(pick);
-    setTimeout(function() { setGif('idle'); scheduleIdle(); }, 3500 + Math.random()*3000);
+    // Walk: pick direction, move X px over duration
+    startWalk();
   }, 7000 + Math.random()*10000);
+}
+
+function startWalk() {
+  walking = true;
+  var goLeft = Math.random() < 0.5;
+  if (goLeft) {
+    setGif('walk1');
+    el.style.transform = 'scaleX(1)';
+  } else {
+    setGif('walk2');
+    el.style.transform = 'scaleX(-1)';
+  }
+  // Move 80-200px in chosen direction over 3 seconds
+  var dist = 80 + Math.random() * 120;
+  var targetX = goLeft ? x - dist : x + dist;
+  targetX = Math.max(0, Math.min(targetX, window.innerWidth - size));
+  var steps = 30;
+  var dx = (targetX - x) / steps;
+  var step = 0;
+  var moveWalk = setInterval(function() {
+    step++;
+    x += dx;
+    if (step >= steps) {
+      clearInterval(moveWalk);
+      walking = false;
+      setGif('idle');
+      scheduleIdle();
+    }
+    updatePos();
+  }, 100);
+  // Safety timeout
+  setTimeout(function() { clearInterval(moveWalk); if (walking) { walking = false; setGif('idle'); scheduleIdle(); } }, 5000);
 }
 
 function doAction(name) {
@@ -215,26 +247,33 @@ function showMenu(mx, my) {
   document.body.appendChild(menu);
 
   var mr = menu.getBoundingClientRect();
-  if (mr.right > window.innerWidth) menu.style.left = (mx - mr.width) + 'px';
-  if (mr.bottom > window.innerHeight) menu.style.top = (my - mr.height) + 'px';
+  if (mr.right > window.innerWidth) menu.style.left = Math.max(0, mx - mr.width) + 'px';
+  if (mr.bottom > window.innerHeight) menu.style.top = Math.max(0, my - mr.height) + 'px';
+  if (mr.top < 0) menu.style.top = '5px';
 }
 
 function hideMenu() { if (menu) { menu.remove(); menu = null; } }
 
-// === Screenshot (full page) ===
+// === Screenshot (pet only — always works offline) ===
 function desktopScreenshot() {
-  import('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js').then(function(mod) {
-    mod.default(document.body, { allowTaint: true, useCORS: true }).then(function(canvas) {
-      canvas.toBlob(function(blob) {
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'JARVIS_'+Date.now()+'.png';
-        a.click();
-      });
+  var canvas = document.createElement('canvas');
+  canvas.width = size * 2; canvas.height = size * 2;
+  var ctx = canvas.getContext('2d');
+  var tmp = new Image();
+  tmp.crossOrigin = 'anonymous';
+  tmp.src = img.src;
+  tmp.onload = function() {
+    ctx.drawImage(tmp, 0, 0, size * 2, size * 2);
+    canvas.toBlob(function(blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '月薪喵_' + Date.now() + '.png';
+      a.click();
     });
-  }).catch(function() {
-    alert('截图功能加载失败，请检查网络');
-  });
+  };
+  tmp.onerror = function() {
+    alert('截图失败，GIF正在加载中，请稍后再试');
+  };
 }
 
 // === GIF browser (pick from 120+ built-in GIFs) ===
