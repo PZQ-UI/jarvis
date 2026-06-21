@@ -258,7 +258,7 @@ function showMenu(mx, my) {
     ['🐱 吸猫', function() { doAction('catnip'); }],
     ['🎧 听歌', function() { doAction('music'); }],
     ['❤️ 爱你', function() { doAction('love'); }],
-    ['🕺 跳舞', function() { dancing ? stopDance() : startDance(); }],
+    ['🕺 跳舞', function() { if (!dancing) startDance(); }],
     ['---'],
     ['📷 桌面截图', desktopScreenshot],
     ['---'],
