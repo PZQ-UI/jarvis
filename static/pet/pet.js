@@ -32,13 +32,20 @@ var EDGE_THRESHOLD = 30;
 
 function checkEdgeProximity() {
   var chatBox = document.getElementById('chat-box');
-  if (!chatBox) return null;
-  var chatRect = chatBox.getBoundingClientRect();
+  var chatRect = chatBox ? chatBox.getBoundingClientRect() : null;
 
-  // Bottom edge or above chat box
-  if (y + size >= window.innerHeight - EDGE_THRESHOLD ||
-      (y + size >= chatRect.top - 20 && y + size <= chatRect.bottom + 50 &&
-       x + size/2 >= chatRect.left && x + size/2 <= chatRect.right)) {
+  // Chat box top edge — pet's bottom touching chat top
+  if (chatRect && y + size >= chatRect.top - 10 && y + size <= chatRect.top + 20 &&
+      x + size/2 >= chatRect.left && x + size/2 <= chatRect.right) {
+    return 'bottom';
+  }
+  // Chat box bottom edge — pet's top touching chat bottom
+  if (chatRect && y >= chatRect.bottom - 20 && y <= chatRect.bottom + 10 &&
+      x + size/2 >= chatRect.left && x + size/2 <= chatRect.right) {
+    return 'bottom';
+  }
+  // Screen bottom edge
+  if (y + size >= window.innerHeight - EDGE_THRESHOLD) {
     return 'bottom';
   }
   // Right edge
