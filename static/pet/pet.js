@@ -133,12 +133,12 @@ function init() {
   document.addEventListener('mouseup', function() {
     if (isDragging) {
       isDragging = false;
+      dragX = undefined;
       var edge = checkEdgeProximity();
       if (edge) { playEdgeAnimation(edge); return; }
       if (!dancing) { setGif('idle'); scheduleIdle(); }
     }
     if (!dancing && !wasDragged) setGif('idle');
-    dragX = undefined;
     setTimeout(function() { wasDragged = false; }, 500);
   });
 
