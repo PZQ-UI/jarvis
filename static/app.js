@@ -261,7 +261,8 @@
     appendChat('user', msg);
     input.value = '';
     // Show thinking
-    var thinkDiv = appendChat('jarvis thinking', '思考中...');
+    var thinks = ['贾维斯正在思考...', '贾维斯正在消化局外人的话...', '让我想想...', '容我斟酌一下...'];
+    var thinkDiv = appendChat('jarvis thinking', thinks[Math.floor(Math.random() * thinks.length)]);
     var modelEl = document.getElementById('model-select');
     var model = modelEl ? modelEl.value : '';
     fetch('/api/chat', {
