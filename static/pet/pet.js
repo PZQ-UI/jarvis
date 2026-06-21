@@ -4,7 +4,7 @@ var PATH = '/static/pet/';
 var el, img, menu, audio;
 var x, y, size = 180, volume = 0.6;
 var dancing = false;
-var isDragging = false, dragX, dragY;
+var isDragging = false, wasDragged = false, dragX, dragY;
 var idleTimer, bgmName = 'music.mp3';
 
 // GIF mapping (loaded from localStorage or defaults)
@@ -87,11 +87,16 @@ function init() {
   });
 
   document.addEventListener('mouseup', function() {
-    if (isDragging) { isDragging = false; if (!dancing) setGif('idle'); }
+    if (isDragging) {
+      wasDragged = true;
+      isDragging = false;
+      if (!dancing) { setGif('idle'); scheduleIdle(); }
+      setTimeout(function() { wasDragged = false; }, 300);
+    }
   });
 
   el.addEventListener('click', function(e) {
-    if (isDragging) { isDragging = false; return; }
+    if (wasDragged) { wasDragged = false; return; }
     if (dancing) { stopDance(); } else { startDance(); }
     e.stopPropagation();
   });
@@ -142,7 +147,7 @@ function scheduleIdle() {
   if (idleTimer) clearTimeout(idleTimer);
   idleTimer = setTimeout(function() {
     if (dancing || isDragging) { scheduleIdle(); return; }
-    var acts = ['idle','walk','catnip','music','love'];
+    var acts = ['idle','walk'];
     var pick = acts[Math.floor(Math.random()*acts.length)];
     if (pick === 'idle') { setGif('idle'); scheduleIdle(); return; }
     setGif(pick);
