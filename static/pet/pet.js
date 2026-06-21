@@ -52,17 +52,35 @@ function checkEdgeProximity() {
   return null;
 }
 
+var edgeLooping = false;
+
 function playEdgeAnimation(edge) {
+  actionLocked = true;
+  if (moveInterval) { clearInterval(moveInterval); moveInterval = null; }
+  if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+  edgeLooping = true;
   if (edge === 'bottom') {
-    doAction('edgeBottom');
+    setGif('edgeBottom');
   } else if (edge === 'left') {
     el.style.transform = 'scaleX(-1)';
-    doAction('edgeSide');
-    setTimeout(function() { el.style.transform = 'scaleX(1)'; }, 4000);
+    setGif('edgeSide');
   } else if (edge === 'right') {
     el.style.transform = 'scaleX(1)';
-    doAction('edgeSide');
+    setGif('edgeSide');
   }
+  // Loop the GIF
+  var loop = setInterval(function() {
+    if (!edgeLooping) { clearInterval(loop); return; }
+    setGif(edge === 'bottom' ? 'edgeBottom' : 'edgeSide');
+  }, 3000);
+}
+
+function stopEdgeLoop() {
+  edgeLooping = false;
+  actionLocked = false;
+  el.style.transform = 'scaleX(1)';
+  setGif('idle');
+  scheduleIdle();
 }
 
 function loadGifs() {
@@ -112,6 +130,7 @@ function init() {
 
   el.addEventListener('mousedown', function(e) {
     if (e.button !== 0) return;
+    if (edgeLooping) stopEdgeLoop();
     if (!dancing) setGif('hold');
     dragX = e.clientX - x; dragY = e.clientY - y;
     e.preventDefault();
@@ -251,6 +270,7 @@ function startWalk(goLeft) {
 }
 
 function doAction(name, autoStopMs) {
+  if (edgeLooping) stopEdgeLoop();
   // Stop dance/BGM if currently dancing
   if (dancing) {
     dancing = false; actionLocked = false;
