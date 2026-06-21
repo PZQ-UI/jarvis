@@ -240,8 +240,8 @@ function startWalk(goLeft) {
       clearInterval(moveInterval);
       moveInterval = null;
       walking = false;
-      var edge = checkEdgeProximity();
-      if (edge) { playEdgeAnimation(edge); } else { setGif('idle'); scheduleIdle(); }
+      setGif('idle');
+      scheduleIdle();
     }
   }, 100);
   setTimeout(function() {
