@@ -151,7 +151,8 @@
     }
     var btn = document.getElementById('btn-generate');
     btn.disabled = true;
-    btn.textContent = '生成中...';
+    btn.textContent = 'AI生成中...首次可能较慢(30-60秒)';
+    showMessage('正在调用AI生成话题，请耐心等待...', 'info');
     var modelEl = document.getElementById('model-select');
     var model = modelEl ? modelEl.value : '';
 
@@ -182,10 +183,15 @@
   // === Topics Page ===
   function renderTopicsPage() {
     var json = sessionStorage.getItem('jarvis_topics');
-    var sel = sessionStorage.getItem('jarvis_selected');
     if (!json) return;
-    var topics = JSON.parse(json);
-    var selected = JSON.parse(sel || '[]');
+    var topics;
+    try { topics = JSON.parse(json); } catch(e) { return; }
+    if (!topics || topics.length === 0) return;
+
+    var sel = sessionStorage.getItem('jarvis_selected');
+    var selected;
+    try { selected = JSON.parse(sel || '[]'); } catch(e) { selected = []; }
+
     var container = document.getElementById('topics-container');
     if (!container) return;
 

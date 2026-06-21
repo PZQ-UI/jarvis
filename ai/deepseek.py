@@ -80,11 +80,14 @@ def generate_topics(hotspots: list[dict], model: str = "") -> list[dict]:
 
     from openai import APIStatusError, APITimeoutError, APIConnectionError, RateLimitError
     from openai import OpenAI
+    import httpx
 
     backend, api_key, base_url, default_model = _get_backend()
     model = model or default_model
 
-    client = OpenAI(api_key=api_key, base_url=base_url)
+    # Set timeout: Ollama needs longer for first load
+    timeout = httpx.Timeout(120.0, connect=10.0)
+    client = OpenAI(api_key=api_key, base_url=base_url, timeout=timeout)
 
     hotspot_texts = []
     for i, h in enumerate(hotspots, 1):
