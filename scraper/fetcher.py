@@ -275,9 +275,9 @@ async def fetch_hotspots(start_date: str, end_date: str) -> dict:
     social_items = [m for m in merged if not any(p in WECHAT_KEYS for p in m["platforms"])]
     wechat_items = [m for m in merged if any(p in WECHAT_KEYS for p in m["platforms"])]
 
-    # Social: sort by overlap, take top 40
+    # Social: sort by overlap, take top 50
     social_items.sort(key=lambda x: (-x["source_count"], x["title"]))
-    social_items = social_items[:40]
+    social_items = social_items[:50]
 
     # WeChat: take top 6 per account, sort by account order
     wechat_sorted = []
