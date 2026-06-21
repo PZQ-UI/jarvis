@@ -158,11 +158,12 @@ function showMenu(mx, my) {
     ['---'],
     ['📷 桌面截图', desktopScreenshot],
     ['---'],
-    ['🖼️ 自定义待机GIF', function() { uploadGif('idle'); }],
-    ['🖼️ 自定义悬浮GIF', function() { uploadGif('hover'); }],
-    ['🖼️ 自定义按住GIF', function() { uploadGif('hold'); }],
-    ['🖼️ 自定义打字GIF', function() { uploadGif('typing'); }],
-    ['🖼️ 自定义跳舞GIF', function() { uploadGif('dance'); }],
+    ['🖼️ 自定义待机GIF', function() { browseGifs('idle'); }],
+    ['🖼️ 自定义悬浮GIF', function() { browseGifs('hover'); }],
+    ['🖼️ 自定义按住GIF', function() { browseGifs('hold'); }],
+    ['🖼️ 自定义打字GIF', function() { browseGifs('typing'); }],
+    ['🖼️ 自定义跳舞GIF', function() { browseGifs('dance'); }],
+    ['🖼️ 从本地选择GIF', function() { uploadGif('idle'); }],
     ['🔄 恢复全部默认GIF', resetGifs],
     ['---'],
     ['🎵 自定义跳舞BGM', pickBGM],
@@ -212,6 +213,60 @@ function desktopScreenshot() {
   }).catch(function() {
     alert('截图功能加载失败，请检查网络');
   });
+}
+
+// === GIF browser (pick from 120+ built-in GIFs) ===
+function browseGifs(action) {
+  hideMenu();
+  var overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;z-index:99998;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);';
+  overlay.onclick = function() { overlay.remove(); };
+  document.body.appendChild(overlay);
+
+  var panel = document.createElement('div');
+  panel.style.cssText = 'position:fixed;z-index:99999;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,0.3);padding:16px;width:640px;max-height:80vh;overflow-y:auto;';
+
+  var title = document.createElement('h3');
+  title.textContent = '选择 ' + action + ' GIF（点击选中）';
+  title.style.cssText = 'margin:0 0 12px;font-size:16px;';
+  panel.appendChild(title);
+
+  var grid = document.createElement('div');
+  grid.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center;';
+
+  // Build list: built-in named GIFs + all numbered GIFs
+  var builtin = ['idle','running','running-left','running-right','jumping','waving','waiting','review','failed'];
+  var files = [];
+  builtin.forEach(function(f) { files.push(PATH + f + '.gif'); });
+  // Add all numbered GIFs from the gifs/ folder
+  for (var a = 1; a <= 2; a++) {
+    for (var b = 1; b <= 85; b++) {
+      files.push(PATH + 'gifs/article' + a + '_' + b + '.gif');
+    }
+  }
+
+  var count = 0;
+  files.forEach(function(f) {
+    var item = document.createElement('div');
+    item.style.cssText = 'width:90px;height:90px;border:2px solid #eee;border-radius:8px;overflow:hidden;cursor:pointer;';
+    item.onclick = function() {
+      gifs[action] = f;
+      saveGifs();
+      if (!dancing) setGif(action);
+      overlay.remove();
+      setTimeout(function() { if (!dancing) setGif('idle'); }, 1500);
+    };
+    var gi = document.createElement('img');
+    gi.src = f;
+    gi.style.cssText = 'width:100%;height:100%;object-fit:contain;';
+    gi.onerror = function() { item.style.display = 'none'; };
+    gi.onload = function() { count++; };
+    item.appendChild(gi);
+    grid.appendChild(item);
+  });
+
+  panel.appendChild(grid);
+  overlay.appendChild(panel);
 }
 
 // === Custom GIF upload ===
