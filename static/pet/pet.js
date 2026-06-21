@@ -74,12 +74,18 @@ function init() {
   el.addEventListener('mousedown', function(e) {
     if (e.button !== 0) return;
     if (dancing) { stopDance(); return; }
-    isDragging = true; setGif('hold');
+    setGif('hold');
     dragX = e.clientX - x; dragY = e.clientY - y;
     e.preventDefault();
   });
 
   document.addEventListener('mousemove', function(e) {
+    if (!(dragX !== undefined)) return; // not in a potential drag
+    var dx = Math.abs(e.clientX - dragX - x);
+    var dy = Math.abs(e.clientY - dragY - y);
+    if (dx > 3 || dy > 3) {
+      if (!isDragging) { isDragging = true; wasDragged = true; }
+    }
     if (!isDragging) return;
     x = Math.max(0, Math.min(e.clientX - dragX, window.innerWidth - size));
     y = Math.max(0, Math.min(e.clientY - dragY, window.innerHeight - size));
@@ -88,11 +94,11 @@ function init() {
 
   document.addEventListener('mouseup', function() {
     if (isDragging) {
-      wasDragged = true;
       isDragging = false;
       if (!dancing) { setGif('idle'); scheduleIdle(); }
-      setTimeout(function() { wasDragged = false; }, 300);
     }
+    dragX = undefined;
+    setTimeout(function() { wasDragged = false; }, 500);
   });
 
   el.addEventListener('click', function(e) {
