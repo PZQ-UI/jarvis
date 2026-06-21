@@ -23,9 +23,47 @@ var DEFAULT_GIFS = {
   catnip: 'gifs/article1_35.gif',
   music: 'gifs/article1_4.gif',
   love: 'gifs/article1_26.gif',
-  screenshot: 'gifs/article2_60.gif'
+  screenshot: 'gifs/article2_60.gif',
+  edgeBottom: 'gifs/article1_31.gif',
+  edgeSide: 'gifs/article2_2.gif'
 };
 var walkToggle = false;
+var EDGE_THRESHOLD = 30;
+
+function checkEdgeProximity() {
+  var chatBox = document.getElementById('chat-box');
+  if (!chatBox) return null;
+  var chatRect = chatBox.getBoundingClientRect();
+
+  // Bottom edge or above chat box
+  if (y + size >= window.innerHeight - EDGE_THRESHOLD ||
+      (y + size >= chatRect.top - 20 && y + size <= chatRect.bottom + 50 &&
+       x + size/2 >= chatRect.left && x + size/2 <= chatRect.right)) {
+    return 'bottom';
+  }
+  // Right edge
+  if (x + size >= window.innerWidth - EDGE_THRESHOLD) {
+    return 'right';
+  }
+  // Left edge
+  if (x <= EDGE_THRESHOLD) {
+    return 'left';
+  }
+  return null;
+}
+
+function playEdgeAnimation(edge) {
+  if (edge === 'bottom') {
+    doAction('edgeBottom');
+  } else if (edge === 'left') {
+    el.style.transform = 'scaleX(-1)';
+    doAction('edgeSide');
+    setTimeout(function() { el.style.transform = 'scaleX(1)'; }, 4000);
+  } else if (edge === 'right') {
+    el.style.transform = 'scaleX(1)';
+    doAction('edgeSide');
+  }
+}
 
 function loadGifs() {
   gifs = Object.assign({}, DEFAULT_GIFS);
@@ -95,6 +133,8 @@ function init() {
   document.addEventListener('mouseup', function() {
     if (isDragging) {
       isDragging = false;
+      var edge = checkEdgeProximity();
+      if (edge) { playEdgeAnimation(edge); return; }
       if (!dancing) { setGif('idle'); scheduleIdle(); }
     }
     if (!dancing && !wasDragged) setGif('idle');
@@ -200,8 +240,8 @@ function startWalk(goLeft) {
       clearInterval(moveInterval);
       moveInterval = null;
       walking = false;
-      setGif('idle');
-      scheduleIdle();
+      var edge = checkEdgeProximity();
+      if (edge) { playEdgeAnimation(edge); } else { setGif('idle'); scheduleIdle(); }
     }
   }, 100);
   setTimeout(function() {
