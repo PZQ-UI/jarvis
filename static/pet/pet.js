@@ -15,7 +15,7 @@ var SPRITES = {
   stretch:   { file: 'Golden-Retriever-stretching.png', frames: 10, fps: 6 },
 };
 
-var SIZE = 140; // display size in px
+var SIZE = 220; // display size in px
 var currentAnim = 'idle';
 var animFrame = 0;
 var animTimer = null;
@@ -36,8 +36,8 @@ function init() {
   frameEl = document.getElementById('jarvis-pet-frame');
 
   // Start position
-  x = window.innerWidth - 200;
-  y = window.innerHeight - 260;
+  x = window.innerWidth - 280;
+  y = window.innerHeight - 380;
   el.style.left = x + 'px';
   el.style.top = y + 'px';
 
@@ -87,8 +87,8 @@ function randomBehavior() {
   var r = Math.random();
   if (r < 0.3) {
     // Walk to random position
-    targetX = 50 + Math.random() * (window.innerWidth - 200);
-    targetY = 80 + Math.random() * (window.innerHeight - 320);
+    targetX = 50 + Math.random() * (window.innerWidth - 280);
+    targetY = 80 + Math.random() * (window.innerHeight - 400);
     playAnim('walk');
     startMoving();
   } else if (r < 0.45) {
