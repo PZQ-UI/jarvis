@@ -5,6 +5,7 @@ var el, img, menu, audio;
 var x, y, size = 180, volume = 0.6;
 var dancing = false;
 var isDragging = false, wasDragged = false, dragX, dragY;
+var actionLocked = false;
 var idleTimer, bgmName = 'music.mp3';
 
 // GIF mapping (loaded from localStorage or defaults)
@@ -17,7 +18,7 @@ var DEFAULT_GIFS = {
   typing: 'review.gif',
   walk1: 'gifs/article2_16.gif',
   walk2: 'gifs/article2_35.gif',
-  dance: 'gifs/article1_8.gif',
+  dance: 'gifs/article2_3.gif',
   catnip: 'gifs/article1_35.gif',
   music: 'gifs/article1_4.gif',
   love: 'gifs/article1_26.gif',
@@ -68,8 +69,8 @@ function init() {
   setGif('idle');
 
   // Events
-  el.addEventListener('mouseenter', function() { if (!isDragging && !dancing) setGif('hover'); });
-  el.addEventListener('mouseleave', function() { if (!isDragging && !dancing) setGif('idle'); });
+  el.addEventListener('mouseenter', function() { if (!isDragging && !dancing && !actionLocked) setGif('hover'); });
+  el.addEventListener('mouseleave', function() { if (!isDragging && !dancing && !actionLocked) setGif('idle'); });
 
   el.addEventListener('mousedown', function(e) {
     if (e.button !== 0) return;
@@ -137,12 +138,12 @@ function updatePos() { el.style.left = x + 'px'; el.style.top = y + 'px'; }
 
 // === Dance ===
 function startDance() {
-  dancing = true; setGif('dance');
+  dancing = true; actionLocked = true; setGif('dance');
   audio.play().catch(function(){});
   el.style.animation = 'pet-dance 0.4s ease-in-out infinite alternate';
 }
 function stopDance() {
-  dancing = false; audio.pause(); audio.currentTime = 0;
+  dancing = false; actionLocked = false; audio.pause(); audio.currentTime = 0;
   el.style.animation = ''; setGif('idle'); scheduleIdle();
 }
 
@@ -194,8 +195,12 @@ function startWalk() {
 }
 
 function doAction(name) {
+  actionLocked = true;
   setGif(name);
-  setTimeout(function() { if (!dancing) { setGif('idle'); scheduleIdle(); } }, 3500);
+  setTimeout(function() {
+    actionLocked = false;
+    if (!dancing) { setGif('idle'); scheduleIdle(); }
+  }, 4000);
 }
 
 // === Menu ===
@@ -254,26 +259,61 @@ function showMenu(mx, my) {
 
 function hideMenu() { if (menu) { menu.remove(); menu = null; } }
 
-// === Screenshot (pet only — always works offline) ===
+// === Desktop Screenshot with area selection ===
 function desktopScreenshot() {
-  var canvas = document.createElement('canvas');
-  canvas.width = size * 2; canvas.height = size * 2;
-  var ctx = canvas.getContext('2d');
-  var tmp = new Image();
-  tmp.crossOrigin = 'anonymous';
-  tmp.src = img.src;
-  tmp.onload = function() {
-    ctx.drawImage(tmp, 0, 0, size * 2, size * 2);
-    canvas.toBlob(function(blob) {
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = '月薪喵_' + Date.now() + '.png';
-      a.click();
-    });
+  hideMenu();
+  // Create overlay
+  var overlay = document.createElement('div');
+  overlay.id = 'screenshot-overlay';
+  overlay.style.cssText = 'position:fixed;z-index:99999;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.3);cursor:crosshair;';
+  var tip = document.createElement('div');
+  tip.textContent = '拖动鼠标框选截图区域，按 ESC 取消';
+  tip.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:8px 20px;border-radius:20px;font-size:14px;z-index:100000;';
+  overlay.appendChild(tip);
+
+  var sel = document.createElement('div');
+  sel.style.cssText = 'position:fixed;border:2px dashed #fff;background:rgba(255,255,255,0.15);display:none;z-index:99999;';
+  overlay.appendChild(sel);
+
+  var sx, sy, ex, ey;
+  overlay.onmousedown = function(e) {
+    sx = e.clientX; sy = e.clientY;
+    sel.style.display = 'block';
+    sel.style.left = sx + 'px'; sel.style.top = sy + 'px';
+    sel.style.width = '0px'; sel.style.height = '0px';
   };
-  tmp.onerror = function() {
-    alert('截图失败，GIF正在加载中，请稍后再试');
+  overlay.onmousemove = function(e) {
+    if (sx === undefined) return;
+    ex = e.clientX; ey = e.clientY;
+    sel.style.left = Math.min(sx, ex) + 'px';
+    sel.style.top = Math.min(sy, ey) + 'px';
+    sel.style.width = Math.abs(ex - sx) + 'px';
+    sel.style.height = Math.abs(ey - sy) + 'px';
   };
+  overlay.onmouseup = function() {
+    if (sx === undefined || Math.abs(ex - sx) < 10) { overlay.remove(); return; }
+    overlay.remove();
+    captureArea(Math.min(sx,ex), Math.min(sy,ey), Math.abs(ex-sx), Math.abs(ey-sy));
+  };
+  document.addEventListener('keydown', function esc(e) {
+    if (e.key === 'Escape') { overlay.remove(); document.removeEventListener('keydown', esc); }
+  });
+  document.body.appendChild(overlay);
+}
+
+function captureArea(left, top, w, h) {
+  if (typeof html2canvas !== 'undefined') {
+    html2canvas(document.body, { x: left, y: top, width: w, height: h, useCORS: true }).then(function(canvas) {
+      canvas.toBlob(function(blob) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'JARVIS_' + Date.now() + '.png';
+        a.click();
+      });
+    }).catch(function() { alert('截图失败'); });
+  } else {
+    alert('截图库加载中，请刷新页面后重试');
+  }
 }
 
 // === GIF browser (pick from 120+ built-in GIFs) ===
