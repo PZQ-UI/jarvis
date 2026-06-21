@@ -122,11 +122,14 @@ function init() {
   setGif('idle');
 
   // Events
-  el.addEventListener('mouseenter', function() { if (!isDragging && !dancing && !actionLocked) setGif('hover'); });
+  el.addEventListener('mouseenter', function() {
+    if (!isDragging && !dancing && !actionLocked && !typing) { dragX = undefined; setGif('hover'); }
+  });
   el.addEventListener('mouseleave', function() { if (!isDragging && !dancing && !actionLocked) setGif('idle'); });
 
   el.addEventListener('mousedown', function(e) {
     if (e.button !== 0) return;
+    if (dancing || actionLocked || typing) { dragX = undefined; e.preventDefault(); return; }
     if (edgeLooping) stopEdgeLoop();
     if (!dancing) setGif('hold');
     dragX = e.clientX - x; dragY = e.clientY - y;
@@ -174,6 +177,7 @@ function init() {
     // Ignore modifier keys alone
     if (['Shift','Control','Alt','Meta','CapsLock','Tab','Escape'].indexOf(e.key) >= 0) return;
     typing = true;
+    dragX = undefined; isDragging = false;
     setGif('typing');
     if (typingTimer) clearTimeout(typingTimer);
     typingTimer = setTimeout(function() { typing = false; if (!dancing) { setGif('idle'); scheduleIdle(); } }, 2000);
