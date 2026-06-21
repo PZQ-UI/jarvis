@@ -192,10 +192,10 @@ function startWalk(goLeft) {
     setGif('walk2');
     el.style.transform = 'scaleX(1)';
   }
-  var dist = 80 + Math.random() * 120;
+  var dist = 200 + Math.random() * 300;
   var targetX = goLeft ? x - dist : x + dist;
   targetX = Math.max(0, Math.min(targetX, window.innerWidth - size));
-  var steps = 30;
+  var steps = 60;
   var dx = (targetX - x) / steps;
   var step = 0;
   if (moveInterval) clearInterval(moveInterval);
@@ -214,7 +214,7 @@ function startWalk(goLeft) {
   setTimeout(function() {
     if (moveInterval) { clearInterval(moveInterval); moveInterval = null; }
     if (walking) { walking = false; setGif('idle'); scheduleIdle(); }
-  }, 5000);
+  }, 8000);
 }
 
 function doAction(name) {
@@ -227,10 +227,17 @@ function doAction(name) {
   actionLocked = true;
   if (moveInterval) { clearInterval(moveInterval); moveInterval = null; walking = false; }
   setGif(name);
+  // Screenshot loops until screenshot is done (handled in captureArea)
+  if (name === 'screenshot') return;
   setTimeout(function() {
     actionLocked = false;
     if (!dancing) { setGif('idle'); scheduleIdle(); }
   }, 4000);
+}
+
+function stopScreenshotGif() {
+  actionLocked = false;
+  setGif('idle'); scheduleIdle();
 }
 
 // === Menu ===
@@ -322,12 +329,12 @@ function desktopScreenshot() {
     sel.style.height = Math.abs(ey - sy) + 'px';
   };
   overlay.onmouseup = function() {
-    if (sx === undefined || Math.abs(ex - sx) < 10) { overlay.remove(); return; }
+    if (sx === undefined || Math.abs(ex - sx) < 10) { overlay.remove(); stopScreenshotGif(); return; }
     overlay.remove();
     captureArea(Math.min(sx,ex), Math.min(sy,ey), Math.abs(ex-sx), Math.abs(ey-sy));
   };
   document.addEventListener('keydown', function esc(e) {
-    if (e.key === 'Escape') { overlay.remove(); document.removeEventListener('keydown', esc); }
+    if (e.key === 'Escape') { overlay.remove(); stopScreenshotGif(); document.removeEventListener('keydown', esc); }
   });
   document.body.appendChild(overlay);
 }
@@ -340,10 +347,12 @@ function captureArea(left, top, w, h) {
         a.href = URL.createObjectURL(blob);
         a.download = 'JARVIS_' + Date.now() + '.png';
         a.click();
+        stopScreenshotGif();
       });
-    }).catch(function() { alert('截图失败'); });
+    }).catch(function() { alert('截图失败'); stopScreenshotGif(); });
   } else {
     alert('截图库加载中，请刷新页面后重试');
+    stopScreenshotGif();
   }
 }
 
