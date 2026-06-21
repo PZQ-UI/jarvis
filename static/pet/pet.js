@@ -176,10 +176,10 @@ function startWalk(goLeft) {
   walking = true;
   if (goLeft) {
     setGif('walk1');
-    el.style.transform = 'scaleX(1)';
+    el.style.transform = 'scaleX(-1)';
   } else {
     setGif('walk2');
-    el.style.transform = 'scaleX(-1)';
+    el.style.transform = 'scaleX(1)';
   }
   var dist = 80 + Math.random() * 120;
   var targetX = goLeft ? x - dist : x + dist;
