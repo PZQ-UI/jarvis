@@ -7,6 +7,7 @@ var dancing = false;
 var isDragging = false, wasDragged = false, dragX, dragY;
 var actionLocked = false;
 var typing = false;
+var hovering = false;
 var idleTimer, moveInterval, bgmName = 'music.mp3';
 
 // GIF mapping (loaded from localStorage or defaults)
@@ -122,14 +123,11 @@ function init() {
   setGif('idle');
 
   // Events
-  el.addEventListener('mouseenter', function() {
-    if (!isDragging && !dancing && !actionLocked && !typing) { dragX = undefined; setGif('hover'); }
-  });
-  el.addEventListener('mouseleave', function() { if (!isDragging && !dancing && !actionLocked) setGif('idle'); });
+  el.addEventListener('mouseenter', function() { if (!isDragging && !dancing && !actionLocked) { hovering = true; setGif('hover'); } });
+  el.addEventListener('mouseleave', function() { hovering = false; if (!isDragging && !dancing && !actionLocked) setGif('idle'); });
 
   el.addEventListener('mousedown', function(e) {
     if (e.button !== 0) return;
-    if (dancing || actionLocked || typing) { dragX = undefined; e.preventDefault(); return; }
     if (edgeLooping) stopEdgeLoop();
     if (!dancing) setGif('hold');
     dragX = e.clientX - x; dragY = e.clientY - y;
@@ -177,7 +175,6 @@ function init() {
     // Ignore modifier keys alone
     if (['Shift','Control','Alt','Meta','CapsLock','Tab','Escape'].indexOf(e.key) >= 0) return;
     typing = true;
-    dragX = undefined; isDragging = false;
     setGif('typing');
     if (typingTimer) clearTimeout(typingTimer);
     typingTimer = setTimeout(function() { typing = false; if (!dancing) { setGif('idle'); scheduleIdle(); } }, 2000);
@@ -231,7 +228,7 @@ var walking = false;
 function scheduleIdle() {
   if (idleTimer) clearTimeout(idleTimer);
   idleTimer = setTimeout(function() {
-    if (dancing || isDragging || walking || typing) { scheduleIdle(); return; }
+    if (dancing || isDragging || walking || typing || hovering || actionLocked) { scheduleIdle(); return; }
     var acts = ['idle','walkLeft','walkRight'];
     var pick = acts[Math.floor(Math.random()*acts.length)];
     if (pick === 'idle') { setGif('idle'); scheduleIdle(); return; }
