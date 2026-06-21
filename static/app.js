@@ -259,23 +259,28 @@
     var gb = document.getElementById('btn-generate');
     if (gb) gb.onclick = doGenerate;
 
-    // Restore saved fetch state (returning from topics page)
-    var savedData = sessionStorage.getItem('jarvis_fetch_data');
-    var savedDates = sessionStorage.getItem('jarvis_fetch_dates');
-    if (savedData && savedDates) {
-      var dates = JSON.parse(savedDates);
-      document.getElementById('start-date').value = dates.start;
-      document.getElementById('end-date').value = dates.end;
-      var data = JSON.parse(savedData);
-      renderColumn('social', data.social);
-      renderColumn('wechat', data.wechat);
-      setupCheckboxes();
-      selectedTopics = [];
-      updateCount();
-      document.getElementById('hotspot-columns').style.display = 'flex';
-      document.getElementById('bottom-bar').style.display = 'block';
-      document.getElementById('empty-state').style.display = 'none';
-      // Don't clear sessionStorage — keep for next back navigation
+    // Restore saved fetch state (only on index page, not topics)
+    if (document.getElementById('start-date')) {
+      var savedData = sessionStorage.getItem('jarvis_fetch_data');
+      var savedDates = sessionStorage.getItem('jarvis_fetch_dates');
+      if (savedData && savedDates) {
+        try {
+          var dates = JSON.parse(savedDates);
+          document.getElementById('start-date').value = dates.start;
+          document.getElementById('end-date').value = dates.end;
+          var data = JSON.parse(savedData);
+          if (data.social && data.wechat) {
+            renderColumn('social', data.social);
+            renderColumn('wechat', data.wechat);
+            setupCheckboxes();
+            selectedTopics = [];
+            updateCount();
+            document.getElementById('hotspot-columns').style.display = 'flex';
+            document.getElementById('bottom-bar').style.display = 'block';
+            document.getElementById('empty-state').style.display = 'none';
+          }
+        } catch(e) {}
+      }
     }
 
     renderTopicsPage();
