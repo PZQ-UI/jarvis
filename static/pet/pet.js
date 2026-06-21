@@ -28,11 +28,10 @@ var DEFAULT_GIFS = {
 var walkToggle = false;
 
 function loadGifs() {
-  gifs = Object.assign({}, DEFAULT_GIFS); // always start from defaults
+  gifs = Object.assign({}, DEFAULT_GIFS);
   try {
     var s = JSON.parse(localStorage.getItem('jarvis_pet_gifs') || '{}');
-    // Only apply saved overrides if they exist (for custom uploads)
-    for (var k in DEFAULT_GIFS) { if (s[k] && s[k].indexOf('blob:') === 0) gifs[k] = s[k]; }
+    for (var k in DEFAULT_GIFS) { if (s[k]) gifs[k] = s[k]; }
   } catch(e) {}
 }
 
