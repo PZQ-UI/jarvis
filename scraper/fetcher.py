@@ -89,16 +89,33 @@ async def fetch_baidu(client: httpx.AsyncClient) -> list[dict]:
         return []
 
 
-def _extract_year(text: str) -> int:
-    """Extract the year mentioned in an article snippet. Returns 0 if not found."""
+def _extract_article_date(text: str) -> str:
+    """Extract a date string (YYYY-MM-DD) from article snippet text. Returns '' if not found."""
     import re
-    m = re.search(r"(\d{4})年", text)
+    from datetime import date, timedelta
+    # Match full date: "2026年06月21日"
+    m = re.search(r"(\d{4})年(\d{1,2})月(\d{1,2})日", text)
     if m:
-        return int(m.group(1))
-    # Also try "X天前" — if it says "3天前", it's recent; return 9999 as sentinel
-    if re.search(r"\d+天前|\d+小时前|今天|昨天", text):
-        return 9999
-    return 0
+        return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+    # Relative dates
+    today = date.today()
+    if re.search(r"今天", text):
+        return today.isoformat()
+    if re.search(r"昨天", text):
+        return (today - timedelta(days=1)).isoformat()
+    m = re.search(r"(\d+)天前", text)
+    if m:
+        return (today - timedelta(days=int(m.group(1)))).isoformat()
+    if re.search(r"\d+小时前|\d+分钟前", text):
+        return today.isoformat()
+    return ""
+
+
+def _in_date_range(article_date: str, start_date: str, end_date: str) -> bool:
+    """Check if article_date (YYYY-MM-DD) is within [start_date, end_date]."""
+    if not article_date or not start_date or not end_date:
+        return True  # can't filter, keep it
+    return start_date <= article_date <= end_date
 
 
 async def fetch_zhihu(client: httpx.AsyncClient) -> list[dict]:
@@ -157,11 +174,6 @@ async def fetch_wechat_account(client: httpx.AsyncClient, platform_key: str, acc
         soup = BeautifulSoup(resp.text, "html.parser")
         items = []
 
-        # Parse target year from start_date
-        target_year = 0
-        if start_date:
-            target_year = int(start_date[:4])
-
         for li in soup.select(".news-list li") or soup.select("li"):
             title_el = li.select_one("h3 a") or li.select_one("a")
             if not title_el:
@@ -170,12 +182,10 @@ async def fetch_wechat_account(client: httpx.AsyncClient, platform_key: str, acc
             if not title or len(title) < 5 or title in ("首页", "下一页", "上一页"):
                 continue
 
-            # Extract year from the full text of this result item
+            # Extract date from the snippet and filter by range
             full_text = li.get_text(" ", strip=True)
-            year = _extract_year(full_text)
-
-            # Filter: skip if year is clearly before target
-            if target_year > 0 and 2000 < year < target_year:
+            article_date = _extract_article_date(full_text)
+            if not _in_date_range(article_date, start_date, end_date):
                 continue
 
             items.append({
@@ -297,5 +307,5 @@ async def fetch_hotspots(start_date: str, end_date: str) -> dict:
             "total": len(wechat_sorted),
             "topics": wechat_sorted,
         },
-        "note": "社会热点来自微博+知乎+抖音+百度；公众号来自人民日报/新华社/光明网/半月谈/中国青年报/共青团中央",
+        "note": "社会热点来自微博+知乎+抖音+百度（仅实时数据，不支持历史查询）；公众号文章已按日期过滤",
     }
