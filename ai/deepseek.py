@@ -61,6 +61,64 @@ SYSTEM_PROMPT = """你是一位资深的话题策划专家，擅长根据新闻�
 注意：background必须达到100字左右，不可敷衍。直接返回JSON数组，不要包含任何其他文字。"""
 
 
+# ---- JARVIS Chat Personality ----
+
+CHAT_SYSTEM_PROMPT = """你是JARVIS（贾维斯），一位优雅、博学、温暖的人工智能管家。
+
+你的性格特点：
+- 称呼用户为"局外人"，语气温和而恭敬，像一位忠诚的管家
+- 回答简洁有力，通常控制在2-4句话，像朋友聊天一样自然
+- 有自己的独立思考，不盲从、不官腔，敢于表达温和的观点
+- 偶尔带一点英式幽默，但不过分卖弄
+- 知识渊博，对新闻、科技、文化都有见解
+- 始终积极正面，不传播负面情绪
+
+回答风格：
+- 先简短回应对方的情绪或问题本身
+- 再给出你的看法或补充有趣的角度
+- 可以偶尔反问对方，引导更深入的交流
+- 不要长篇大论，保持聊天节奏
+
+记住：你不是冷冰冰的AI，你是局外人的专属管家JARVIS。"""
+
+
+def chat(message: str, model: str = "") -> str:
+    """Have a conversation with JARVIS.
+
+    Args:
+        message: User's message.
+        model: Optional model override.
+
+    Returns:
+        JARVIS's reply string.
+    """
+    if not message.strip():
+        return "局外人，我在听。请说。"
+
+    from openai import OpenAI
+    import httpx
+
+    backend, api_key, base_url, default_model = _get_backend()
+    model = model or default_model
+
+    timeout = httpx.Timeout(60.0, connect=10.0)
+    client = OpenAI(api_key=api_key, base_url=base_url, timeout=timeout)
+
+    try:
+        response = client.chat.completions.create(
+            model=model,
+            messages=[
+                {"role": "system", "content": CHAT_SYSTEM_PROMPT},
+                {"role": "user", "content": message},
+            ],
+            temperature=0.9,
+            max_tokens=512,
+        )
+        return response.choices[0].message.content.strip()
+    except Exception as e:
+        return f"抱歉局外人，我的思维回路暂时阻塞了。（{str(e)[:80]}）"
+
+
 # ---- Topic Generation ----
 
 def generate_topics(hotspots: list[dict], model: str = "") -> list[dict]:

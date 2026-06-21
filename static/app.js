@@ -252,12 +252,59 @@
     return d.innerHTML;
   }
 
+  // === Chat ===
+  function sendChat() {
+    var input = document.getElementById('chat-input');
+    var msg = input.value.trim();
+    if (!msg) return;
+    // Show user message
+    appendChat('user', msg);
+    input.value = '';
+    // Show thinking
+    var thinkDiv = appendChat('jarvis thinking', '思考中...');
+    var modelEl = document.getElementById('model-select');
+    var model = modelEl ? modelEl.value : '';
+    fetch('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message: msg, model: model})
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      thinkDiv.remove();
+      if (data.status === 'ok') {
+        appendChat('jarvis', data.reply);
+      } else {
+        appendChat('jarvis error', '抱歉，我暂时无法回应。');
+      }
+    })
+    .catch(function() {
+      thinkDiv.remove();
+      appendChat('jarvis error', '连接失败，请确认AI后端正在运行。');
+    });
+  }
+
+  function appendChat(role, text) {
+    var container = document.getElementById('chat-messages');
+    var div = document.createElement('div');
+    div.className = 'chat-msg chat-' + role;
+    div.textContent = text;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+    return div;
+  }
+
   // === Init ===
   function init() {
     var fb = document.getElementById('btn-fetch');
     if (fb) fb.onclick = doFetch;
     var gb = document.getElementById('btn-generate');
     if (gb) gb.onclick = doGenerate;
+    // Chat
+    var cs = document.getElementById('chat-send');
+    if (cs) cs.onclick = sendChat;
+    var ci = document.getElementById('chat-input');
+    if (ci) ci.onkeydown = function(e) { if (e.key === 'Enter') sendChat(); };
 
     // Restore saved fetch state (only on index page, not topics)
     if (document.getElementById('start-date')) {

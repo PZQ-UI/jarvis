@@ -11,7 +11,7 @@ from fastapi.templating import Jinja2Templates
 
 from database import init_db, save_fetch_result, save_generation_result, get_fetch_history, get_fetch_by_date_range
 from scraper.fetcher import fetch_hotspots
-from ai.deepseek import generate_topics, get_backend_info
+from ai.deepseek import generate_topics, get_backend_info, chat
 
 # Load environment
 load_dotenv()
@@ -118,6 +118,29 @@ async def api_generate(request: Request):
         if "API key" in error_msg.lower() or "authentication" in error_msg.lower():
             return {"status": "error", "message": "DeepSeek API Key 无效或已过期，请检查配置。也可以不填 Key，安装 Ollama 免费使用。"}
         return {"status": "error", "message": f"话题生成失败: {error_msg}。请稍后重试。"}
+
+
+@app.post("/api/chat")
+async def api_chat(request: Request):
+    """Chat with JARVIS."""
+    try:
+        body = await request.json()
+        message = body.get("message", "")
+        model = body.get("model", "")
+    except Exception:
+        return {"status": "error", "message": "请求格式无效"}
+
+    if not message.strip():
+        return {"status": "error", "message": "请输入消息"}
+
+    try:
+        reply = chat(message, model=model)
+        return {"status": "ok", "reply": reply}
+    except Exception as e:
+        error_msg = str(e)
+        if "Connection refused" in error_msg or "Connection error" in error_msg:
+            return {"status": "error", "message": "JARVIS 暂时无法回应，请确保 Ollama 正在运行"}
+        return {"status": "error", "message": f"JARVIS: {error_msg}"}
 
 
 @app.get("/topics", response_class=HTMLResponse)
