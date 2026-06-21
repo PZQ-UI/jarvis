@@ -230,7 +230,7 @@ function doAction(name) {
   setGif(name);
   // Screenshot loops until capture ends
   if (name === 'screenshot') {
-    var keepScreenshot = setInterval(function() { setGif('screenshot'); }, 500);
+    var keepScreenshot = setInterval(function() { setGif('screenshot'); }, 2500);
     var origStop = stopScreenshotGif;
     stopScreenshotGif = function() {
       clearInterval(keepScreenshot);
