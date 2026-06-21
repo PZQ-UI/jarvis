@@ -218,6 +218,12 @@ function startWalk(goLeft) {
 }
 
 function doAction(name) {
+  // Stop dance/BGM if currently dancing
+  if (dancing) {
+    dancing = false; actionLocked = false;
+    audio.pause(); audio.currentTime = 0;
+    el.style.animation = '';
+  }
   actionLocked = true;
   if (moveInterval) { clearInterval(moveInterval); moveInterval = null; walking = false; }
   setGif(name);
