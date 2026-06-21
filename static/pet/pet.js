@@ -68,11 +68,6 @@ function playEdgeAnimation(edge) {
     el.style.transform = 'scaleX(1)';
     setGif('edgeSide');
   }
-  // Loop the GIF
-  var loop = setInterval(function() {
-    if (!edgeLooping) { clearInterval(loop); return; }
-    setGif(edge === 'bottom' ? 'edgeBottom' : 'edgeSide');
-  }, 5000);
 }
 
 function stopEdgeLoop() {
