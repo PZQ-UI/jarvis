@@ -11,15 +11,19 @@ var idleTimer, bgmName = 'music.mp3';
 var gifs = {};
 
 var DEFAULT_GIFS = {
-  idle: 'idle.gif',
-  hover: 'waving.gif',
-  hold: 'jumping.gif',
+  idle: 'gifs/article1_9.gif',
+  hover: 'gifs/article1_34.gif',
+  hold: 'gifs/article1_24.gif',
   typing: 'review.gif',
-  dance: 'running.gif',
-  fan: 'failed.gif',
-  sleep: 'waiting.gif',
-  love: 'waving.gif'
+  walk1: 'gifs/article2_16.gif',
+  walk2: 'gifs/article2_35.gif',
+  dance: 'gifs/article1_8.gif',
+  catnip: 'gifs/article1_35.gif',
+  music: 'gifs/article1_4.gif',
+  love: 'gifs/article1_26.gif',
+  screenshot: 'gifs/article2_60.gif'
 };
+var walkToggle = false;
 
 function loadGifs() {
   try {
@@ -109,7 +113,12 @@ function init() {
 
 // === GIF control ===
 function setGif(name) {
-  img.src = PATH + (gifs[name] || DEFAULT_GIFS[name] || 'idle.gif');
+  if (name === 'walk') {
+    walkToggle = !walkToggle;
+    img.src = PATH + (gifs[walkToggle ? 'walk1' : 'walk2'] || DEFAULT_GIFS[walkToggle ? 'walk1' : 'walk2']);
+  } else {
+    img.src = PATH + (gifs[name] || DEFAULT_GIFS[name] || DEFAULT_GIFS['idle']);
+  }
 }
 
 // === Position ===
@@ -131,7 +140,7 @@ function scheduleIdle() {
   if (idleTimer) clearTimeout(idleTimer);
   idleTimer = setTimeout(function() {
     if (dancing || isDragging) { scheduleIdle(); return; }
-    var acts = ['idle','sleep','fan','love'];
+    var acts = ['idle','walk','catnip','music','love'];
     var pick = acts[Math.floor(Math.random()*acts.length)];
     if (pick === 'idle') { setGif('idle'); scheduleIdle(); return; }
     setGif(pick);
@@ -151,10 +160,10 @@ function showMenu(mx, my) {
   menu.style.cssText = 'position:fixed;z-index:99999;left:'+mx+'px;top:'+my+'px;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.2);padding:8px 0;min-width:200px;font-size:13px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;';
 
   var items = [
-    ['💨 吹风扇', function() { doAction('fan'); }],
-    ['😴 睡觉',   function() { doAction('sleep'); }],
-    ['❤️ 爱你',   function() { doAction('love'); }],
-    ['🕺 跳舞',   function() { dancing ? stopDance() : startDance(); }],
+    ['🐱 吸猫', function() { doAction('catnip'); }],
+    ['🎧 听歌', function() { doAction('music'); }],
+    ['❤️ 爱你', function() { doAction('love'); }],
+    ['🕺 跳舞', function() { dancing ? stopDance() : startDance(); }],
     ['---'],
     ['📷 桌面截图', desktopScreenshot],
     ['---'],
