@@ -122,11 +122,6 @@ function init() {
     typingTimer = setTimeout(function() { typing = false; if (!dancing) { setGif('idle'); scheduleIdle(); } }, 2000);
   });
 
-  // Screenshot detection: play GIF when window loses focus (screenshot tool activates)
-  window.addEventListener('blur', function() {
-    doAction('screenshot', 3000);
-  });
-
   document.addEventListener('click', function() { hideMenu(); });
   scheduleIdle();
 
