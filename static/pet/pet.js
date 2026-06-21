@@ -73,8 +73,7 @@ function init() {
 
   el.addEventListener('mousedown', function(e) {
     if (e.button !== 0) return;
-    if (dancing) { stopDance(); return; }
-    setGif('hold');
+    if (!dancing) setGif('hold');
     dragX = e.clientX - x; dragY = e.clientY - y;
     e.preventDefault();
   });
@@ -97,6 +96,7 @@ function init() {
       isDragging = false;
       if (!dancing) { setGif('idle'); scheduleIdle(); }
     }
+    if (!dancing && !wasDragged) setGif('idle');
     dragX = undefined;
     setTimeout(function() { wasDragged = false; }, 500);
   });
