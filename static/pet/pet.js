@@ -225,6 +225,7 @@ function doAction(name) {
     el.style.animation = '';
   }
   actionLocked = true;
+  if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
   if (moveInterval) { clearInterval(moveInterval); moveInterval = null; walking = false; }
   setGif(name);
   // Screenshot loops until capture ends
@@ -246,6 +247,7 @@ function doAction(name) {
 
 function stopScreenshotGif() {
   actionLocked = false;
+  if (idleTimer) { clearTimeout(idleTimer); }
   setGif('idle'); scheduleIdle();
 }
 
