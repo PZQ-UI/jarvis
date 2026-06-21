@@ -72,17 +72,6 @@ a { color: #667eea; text-decoration: none; }
 
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-/* === Desk Pet === */
-#jarvis-pet {
-  position: fixed; z-index: 9999; cursor: pointer;
-  width: 220px; height: 220px; user-select: none;
-  transition: none;
-}
-#jarvis-pet-frame {
-  width: 220px; height: 220px;
-  background-repeat: no-repeat; background-size: contain;
-  image-rendering: pixelated;
-}
 
 /* === Date Picker Row === */
 .date-row {

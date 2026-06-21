@@ -1,119 +1,62 @@
-// JARVIS Desk Pet — Golden Retriever
+// JARVIS Desk Pet — CSS Golden Retriever (vector, always crisp)
 (function() {
 
-var SPRITE_PATH = '/static/pet/';
-var SPRITES = {
-  idle:      { file: 'Golden-Retriever-idle.png',       frames: 10, fps: 6 },
-  walk:      { file: 'Golden-Retriever-walk.png',       frames: 8,  fps: 8 },
-  run:       { file: 'Golden-Retriever-run.png',        frames: 8,  fps: 10 },
-  sit:       { file: 'Golden-Retriever-sitting.png',    frames: 1,  fps: 1 },
-  sleep:     { file: 'Golden-Retriever-sleeping.png',   frames: 1,  fps: 1 },
-  bark:      { file: 'Golden-Retriever-bark.png',       frames: 3,  fps: 5 },
-  itch:      { file: 'Golden-Retriever-itching.png',    frames: 2,  fps: 3 },
-  lick:      { file: 'Golden-Retriever-licking1.png',   frames: 4,  fps: 5 },
-  liedown:   { file: 'Golden-Retriever-lying-down.png', frames: 7,  fps: 5 },
-  stretch:   { file: 'Golden-Retriever-stretching.png', frames: 10, fps: 6 },
-};
-
-var SIZE = 220; // display size in px
-var currentAnim = 'idle';
-var animFrame = 0;
-var animTimer = null;
-var moveTimer = null;
-var behaveTimer = null;
-
-var el, frameEl;
-var x = 0, y = 0;
-var targetX = 0, targetY = 0;
-var speed = 1.5;
+var el, x, y, targetX, targetY, speed = 2;
+var moveTimer, behaveTimer;
 
 function init() {
   el = document.createElement('div');
   el.id = 'jarvis-pet';
   el.title = '🐕 JARVIS — 金毛管家';
-  el.innerHTML = '<div id="jarvis-pet-frame"></div>';
+  el.innerHTML =
+    '<div class="pet-body">' +
+      '<div class="pet-ear left"></div>' +
+      '<div class="pet-ear right"></div>' +
+      '<div class="pet-head">' +
+        '<div class="pet-eye left"></div>' +
+        '<div class="pet-eye right"></div>' +
+        '<div class="pet-nose"></div>' +
+        '<div class="pet-mouth"></div>' +
+        '<div class="pet-tongue"></div>' +
+      '</div>' +
+      '<div class="pet-tail"></div>' +
+      '<div class="pet-paw fl"></div>' +
+      '<div class="pet-paw fr"></div>' +
+      '<div class="pet-paw bl"></div>' +
+      '<div class="pet-paw br"></div>' +
+      '<div class="pet-shadow"></div>' +
+    '</div>';
   document.body.appendChild(el);
-  frameEl = document.getElementById('jarvis-pet-frame');
 
   // Start position
-  x = window.innerWidth - 280;
-  y = window.innerHeight - 380;
+  x = window.innerWidth - 220;
+  y = window.innerHeight - 320;
   el.style.left = x + 'px';
   el.style.top = y + 'px';
 
-  // Click to interact
-  el.onclick = function() { doAction('bark'); };
-
-  // Start animation loop
-  playAnim('idle');
+  el.onclick = function() { bark(); };
   scheduleBehavior();
 }
 
-function playAnim(name) {
-  if (currentAnim === name && animTimer) return;
-  currentAnim = name;
-  animFrame = 0;
-  var s = SPRITES[name];
-  if (!s) return;
-
-  frameEl.style.backgroundImage = 'url(' + SPRITE_PATH + s.file + ')';
-  frameEl.style.backgroundSize = (SIZE * s.frames) + 'px ' + SIZE + 'px';
-
-  if (animTimer) clearInterval(animTimer);
-
-  function tick() {
-    animFrame = (animFrame + 1) % s.frames;
-    frameEl.style.backgroundPosition = (-animFrame * SIZE) + 'px 0px';
-  }
-  tick();
-  animTimer = setInterval(tick, 1000 / s.fps);
+function setState(cls) {
+  el.className = cls || '';
 }
 
-function doAction(name) {
-  playAnim(name);
-  // For one-shot animations, return to idle
-  if (name === 'bark' || name === 'itch' || name === 'stretch') {
-    setTimeout(function() { playAnim('idle'); scheduleBehavior(); }, 800 * SPRITES[name].frames / SPRITES[name].fps);
-  }
+function bark() {
+  setState('barking');
+  setTimeout(function() { setState(''); scheduleBehavior(); }, 600);
 }
 
-function scheduleBehavior() {
-  if (behaveTimer) clearTimeout(behaveTimer);
-  var delay = 3000 + Math.random() * 8000;
-  behaveTimer = setTimeout(randomBehavior, delay);
-}
-
-function randomBehavior() {
-  var r = Math.random();
-  if (r < 0.3) {
-    // Walk to random position
-    targetX = 50 + Math.random() * (window.innerWidth - 280);
-    targetY = 80 + Math.random() * (window.innerHeight - 400);
-    playAnim('walk');
-    startMoving();
-  } else if (r < 0.45) {
-    // Sit down
-    playAnim('sit');
-    scheduleBehavior();
-  } else if (r < 0.55) {
-    // Lie down
-    playAnim('liedown');
-    setTimeout(function() { playAnim('idle'); scheduleBehavior(); }, 5000);
-  } else if (r < 0.65) {
-    // Sleep
-    playAnim('sleep');
-    setTimeout(function() { playAnim('idle'); scheduleBehavior(); }, 8000);
-  } else if (r < 0.75) {
-    // Stretch
-    doAction('stretch');
-  } else if (r < 0.85) {
-    // Itch
-    doAction('itch');
+function walkTo(nx, ny) {
+  targetX = Math.max(10, Math.min(nx, window.innerWidth - 180));
+  targetY = Math.max(10, Math.min(ny, window.innerHeight - 340));
+  setState('walking');
+  if (targetX < x) {
+    el.style.transform = 'scaleX(-1)';
   } else {
-    // Just idle
-    playAnim('idle');
-    scheduleBehavior();
+    el.style.transform = 'scaleX(1)';
   }
+  startMoving();
 }
 
 function startMoving() {
@@ -125,47 +68,52 @@ function moveStep() {
   var dx = targetX - x;
   var dy = targetY - y;
   var dist = Math.sqrt(dx*dx + dy*dy);
-
   if (dist < 5) {
-    clearInterval(moveTimer);
-    moveTimer = null;
-    playAnim('idle');
+    clearInterval(moveTimer); moveTimer = null;
+    setState('');
     scheduleBehavior();
     return;
   }
-
   x += (dx / dist) * speed;
   y += (dy / dist) * speed;
-
-  // Flip sprite based on direction
-  if (dx < 0) {
-    el.style.transform = 'scaleX(-1)';
-  } else {
-    el.style.transform = 'scaleX(1)';
-  }
-
   el.style.left = x + 'px';
   el.style.top = y + 'px';
 }
 
-// Watch for chat — when user types, dog sits nearby
-function onChatFocus() {
-  targetX = 600;
-  targetY = 250;
-  playAnim('walk');
-  startMoving();
-  setTimeout(function() {
-    clearInterval(moveTimer);
-    moveTimer = null;
-    playAnim('sit');
-  }, 2500);
+function scheduleBehavior() {
+  if (behaveTimer) clearTimeout(behaveTimer);
+  behaveTimer = setTimeout(randomBehavior, 2000 + Math.random() * 6000);
 }
 
+function randomBehavior() {
+  var r = Math.random();
+  if (r < 0.35) {
+    // Walk to random spot
+    walkTo(20 + Math.random() * (window.innerWidth - 200), 80 + Math.random() * (window.innerHeight - 400));
+  } else if (r < 0.55) {
+    // Sit
+    setState('sitting');
+    scheduleBehavior();
+  } else if (r < 0.7) {
+    // Sleep
+    setState('sleeping');
+    setTimeout(function() { setState(''); scheduleBehavior(); }, 6000 + Math.random() * 4000);
+  } else {
+    setState('');
+    scheduleBehavior();
+  }
+}
+
+// Go near chat input when user focuses it
 document.addEventListener('DOMContentLoaded', function() {
   init();
-  // Sit near chat input when focused
   var ci = document.getElementById('chat-input');
-  if (ci) ci.addEventListener('focus', onChatFocus);
+  if (ci) {
+    ci.addEventListener('focus', function() {
+      var rect = ci.getBoundingClientRect();
+      walkTo(rect.left + rect.width + 80, rect.top - 100);
+    });
+  }
 });
 
 })();
