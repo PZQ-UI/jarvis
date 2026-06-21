@@ -7,7 +7,7 @@ var dancing = false;
 var isDragging = false, wasDragged = false, dragX, dragY;
 var actionLocked = false;
 var typing = false;
-var idleTimer, bgmName = 'music.mp3';
+var idleTimer, moveInterval, bgmName = 'music.mp3';
 
 // GIF mapping (loaded from localStorage or defaults)
 var gifs = {};
@@ -140,6 +140,11 @@ function init() {
 
 // === GIF control ===
 function setGif(name) {
+  // If setting idle, stop all movement
+  if (name === 'idle') {
+    if (moveInterval) { clearInterval(moveInterval); moveInterval = null; }
+    walking = false;
+  }
   var src = gifs[name] || DEFAULT_GIFS[name] || DEFAULT_GIFS['idle'];
   if (src.indexOf('blob:') === 0 || src.indexOf('http') === 0) {
     img.src = src;
@@ -159,7 +164,9 @@ function startDance() {
 }
 function stopDance() {
   dancing = false; actionLocked = false; audio.pause(); audio.currentTime = 0;
-  el.style.animation = ''; setGif('idle'); scheduleIdle();
+  el.style.animation = '';
+  if (moveInterval) { clearInterval(moveInterval); moveInterval = null; walking = false; }
+  setGif('idle'); scheduleIdle();
 }
 
 // === Idle cycle ===
@@ -191,22 +198,28 @@ function startWalk(goLeft) {
   var steps = 30;
   var dx = (targetX - x) / steps;
   var step = 0;
-  var moveWalk = setInterval(function() {
+  if (moveInterval) clearInterval(moveInterval);
+  moveInterval = setInterval(function() {
     step++;
     x += dx;
     updatePos();
     if (step >= steps) {
-      clearInterval(moveWalk);
+      clearInterval(moveInterval);
+      moveInterval = null;
       walking = false;
       setGif('idle');
       scheduleIdle();
     }
   }, 100);
-  setTimeout(function() { clearInterval(moveWalk); if (walking) { walking = false; setGif('idle'); scheduleIdle(); } }, 5000);
+  setTimeout(function() {
+    if (moveInterval) { clearInterval(moveInterval); moveInterval = null; }
+    if (walking) { walking = false; setGif('idle'); scheduleIdle(); }
+  }, 5000);
 }
 
 function doAction(name) {
   actionLocked = true;
+  if (moveInterval) { clearInterval(moveInterval); moveInterval = null; walking = false; }
   setGif(name);
   setTimeout(function() {
     actionLocked = false;
