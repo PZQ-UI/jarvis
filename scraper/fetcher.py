@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup
 PLATFORM_CONFIG = {
     "weibo":      {"name": "微博热搜", "color": "#ff6b6b"},
     "zhihu":      {"name": "知乎热榜", "color": "#0066cc"},
+    "douyin":     {"name": "抖音热搜", "color": "#00c853"},
     "baidu":      {"name": "百度热搜", "color": "#3388ff"},
     "rmrb":       {"name": "人民日报", "color": "#e60012"},
     "xhs":        {"name": "新华社", "color": "#c41230"},
@@ -124,6 +125,27 @@ async def fetch_zhihu(client: httpx.AsyncClient) -> list[dict]:
         return []
 
 
+async def fetch_douyin(client: httpx.AsyncClient) -> list[dict]:
+    """Fetch hot topics from Douyin hot search API (public, no auth needed)."""
+    try:
+        resp = await client.get(
+            "https://www.iesdouyin.com/web/api/v2/hotsearch/billboard/word/",
+            timeout=15.0,
+            headers={**HEADERS, "Referer": "https://www.douyin.com/"},
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        items = []
+        for item in data.get("word_list", []):
+            word = item.get("word", "").strip()
+            if word:
+                items.append({"title": word, "platform": "douyin"})
+        return items
+    except Exception as e:
+        print(f"[douyin] Error: {e}")
+        return []
+
+
 async def fetch_wechat_account(client: httpx.AsyncClient, platform_key: str, account_name: str,
                                 start_date: str = "", end_date: str = "") -> list[dict]:
     """Fetch recent articles from a WeChat Official Account via Sogou search.
@@ -169,11 +191,11 @@ async def fetch_wechat_account(client: httpx.AsyncClient, platform_key: str, acc
 async def fetch_all_aggregated(start_date: str = "", end_date: str = "", timeout: float = 30.0) -> list[dict]:
     """Fetch hot topics from all available platforms."""
     async with httpx.AsyncClient(headers=HEADERS) as client:
-        tasks = [fetch_weibo(client), fetch_zhihu(client), fetch_baidu(client)]
+        tasks = [fetch_weibo(client), fetch_zhihu(client), fetch_douyin(client), fetch_baidu(client)]
         tasks += [fetch_wechat_account(client, k, v, start_date, end_date) for k, v in WECHAT_ACCOUNTS.items()]
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
-    platform_keys = ["weibo", "zhihu", "baidu"] + list(WECHAT_ACCOUNTS.keys())
+    platform_keys = ["weibo", "zhihu", "douyin", "baidu"] + list(WECHAT_ACCOUNTS.keys())
     all_items = []
     for platform, result in zip(platform_keys, results):
         if isinstance(result, list):
@@ -266,7 +288,7 @@ async def fetch_hotspots(start_date: str, end_date: str) -> dict:
     return {
         "status": "ok",
         "social": {
-            "label": "🔥 微博 · 知乎 · 百度热榜",
+            "label": "🔥 微博 · 知乎 · 抖音 · 百度热榜",
             "total": len(social_items),
             "topics": social_items,
         },
@@ -275,5 +297,5 @@ async def fetch_hotspots(start_date: str, end_date: str) -> dict:
             "total": len(wechat_sorted),
             "topics": wechat_sorted,
         },
-        "note": "社会热点来自微博+知乎+百度；公众号来自人民日报/新华社/光明网/半月谈/中国青年报/共青团中央",
+        "note": "社会热点来自微博+知乎+抖音+百度；公众号来自人民日报/新华社/光明网/半月谈/中国青年报/共青团中央",
     }
