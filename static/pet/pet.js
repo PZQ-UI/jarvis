@@ -209,6 +209,7 @@ function updatePos() { el.style.left = x + 'px'; el.style.top = y + 'px'; }
 // === Dance ===
 function startDance() {
   dancing = true; actionLocked = true;
+  dragX = undefined; isDragging = false;
   setGif('dance');
   audio.play().catch(function(){});
   el.style.animation = 'pet-dance 0.4s ease-in-out infinite alternate';
