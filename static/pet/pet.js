@@ -217,6 +217,7 @@ function startDance() {
 function stopDance() {
   dancing = false; actionLocked = false; audio.pause(); audio.currentTime = 0;
   el.style.animation = '';
+  dragX = undefined; isDragging = false;
   if (moveInterval) { clearInterval(moveInterval); moveInterval = null; walking = false; }
   setGif('idle'); scheduleIdle();
 }
