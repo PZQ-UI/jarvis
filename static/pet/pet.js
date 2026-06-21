@@ -34,9 +34,9 @@ function checkEdgeProximity() {
   var chatBox = document.getElementById('chat-box');
   var chatRect = chatBox ? chatBox.getBoundingClientRect() : null;
 
-  // Chat box area — pet overlapping with chat box
-  if (chatRect && x + size >= chatRect.left && x <= chatRect.right &&
-      y + size >= chatRect.top && y <= chatRect.bottom) {
+  // Chat box — pet sitting on top of chat box
+  if (chatRect && x + size/2 >= chatRect.left && x + size/2 <= chatRect.right &&
+      y + size >= chatRect.top - 40 && y + size <= chatRect.top + 20) {
     return 'bottom';
   }
   // Screen bottom edge
