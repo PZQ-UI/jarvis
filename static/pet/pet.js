@@ -227,8 +227,17 @@ function doAction(name) {
   actionLocked = true;
   if (moveInterval) { clearInterval(moveInterval); moveInterval = null; walking = false; }
   setGif(name);
-  // Screenshot loops until screenshot is done (handled in captureArea)
-  if (name === 'screenshot') return;
+  // Screenshot loops until capture ends
+  if (name === 'screenshot') {
+    var keepScreenshot = setInterval(function() { setGif('screenshot'); }, 500);
+    var origStop = stopScreenshotGif;
+    stopScreenshotGif = function() {
+      clearInterval(keepScreenshot);
+      origStop();
+      stopScreenshotGif = origStop;
+    };
+    return;
+  }
   setTimeout(function() {
     actionLocked = false;
     if (!dancing) { setGif('idle'); scheduleIdle(); }
