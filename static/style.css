@@ -75,11 +75,11 @@ a { color: #667eea; text-decoration: none; }
 /* === Desk Pet === */
 #jarvis-pet {
   position: fixed; z-index: 9999; cursor: pointer;
-  width: 80px; height: 80px; user-select: none;
+  width: 140px; height: 140px; user-select: none;
   transition: none;
 }
 #jarvis-pet-frame {
-  width: 80px; height: 80px;
+  width: 140px; height: 140px;
   background-repeat: no-repeat; background-size: contain;
   image-rendering: pixelated;
 }
