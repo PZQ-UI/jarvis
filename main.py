@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from database import init_db, save_fetch_result, save_generation_result, get_fetch_history
+from database import init_db, save_fetch_result, save_generation_result, get_fetch_history, get_fetch_by_date_range
 from scraper.fetcher import fetch_hotspots
 from ai.deepseek import generate_topics, get_backend_info
 
@@ -51,6 +51,21 @@ async def api_fetch(request: Request):
         return {"status": "error", "message": "请选择起始日期和结束日期"}
 
     try:
+        # Check local database first for cached historical data
+        cached = get_fetch_by_date_range(start_date, end_date)
+        if cached and cached.get("cached"):
+            # Re-split cached flat list into groups
+            WECHAT_KEYS = {"rmrb", "xhs", "gmw", "byt", "cyol", "gqtzy"}
+            social = [t for t in cached["topics"] if not any(p in WECHAT_KEYS for p in t.get("platforms", []))]
+            wechat = [t for t in cached["topics"] if any(p in WECHAT_KEYS for p in t.get("platforms", []))]
+            return {
+                "status": "ok",
+                "social": {"label": "🔥 微博 · 知乎 · 抖音 · 百度热榜", "total": len(social), "topics": social},
+                "wechat": {"label": "📰 官方公众号", "total": len(wechat), "topics": wechat},
+                "note": "📦 来自本地缓存的历史数据",
+            }
+
+        # No cache — fetch live
         result = await fetch_hotspots(start_date, end_date)
         total = result["social"]["total"] + result["wechat"]["total"]
         if total == 0:

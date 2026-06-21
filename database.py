@@ -93,3 +93,33 @@ def get_fetch_history(limit: int = 20) -> list[dict]:
         raise
     finally:
         conn.close()
+
+
+def get_fetch_by_date_range(start_date: str, end_date: str) -> dict | None:
+    """Look up cached fetch results for a given date range.
+    Returns the most recent matching result, or None if not found.
+    """
+    import json
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            """SELECT * FROM fetch_history
+               WHERE start_date = ? AND end_date = ?
+               ORDER BY created_at DESC LIMIT 1""",
+            (start_date, end_date)
+        ).fetchone()
+        if row:
+            topics = json.loads(row["topics_json"])
+            return {
+                "status": "ok",
+                "total": row["total_count"],
+                "date_range": {"start": start_date, "end": end_date},
+                "topics": topics,
+                "cached": True,
+            }
+        return None
+    except Exception:
+        logging.error("Failed to get fetch by date range", exc_info=True)
+        return None
+    finally:
+        conn.close()
