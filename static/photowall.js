@@ -24,8 +24,8 @@
     var sceneries = getTodayScenery();
 
     // Hand-drawn string SVG line
-    var lineSvg = '<svg class="pw-string" width="4" height="520" viewBox="0 0 4 520" preserveAspectRatio="none">' +
-      '<path d="M2 0 Q8 65 2 130 Q-4 195 2 260 Q8 325 2 390 Q-4 455 2 520" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.5"/>' +
+    var lineSvg = '<svg class="pw-string" width="4" height="620" viewBox="0 0 4 620" preserveAspectRatio="none">' +
+      '<path d="M2 0 Q8 75 2 155 Q-4 235 2 310 Q8 390 2 465 Q-4 540 2 620" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.5"/>' +
       '</svg>';
 
     el.innerHTML = lineSvg +
