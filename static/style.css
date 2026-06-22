@@ -21,7 +21,7 @@
   --bg: #fff0f5; --card-bg: #fff; --text: #6b4c6e; --text2: #9b7b9e; --text3: #c9a9cc;
   --border: #f0d0e0; --accent: #f098b0; --accent2: #ff6b9d;
   --greeting-bg: #f8d0de; --greeting-text: #4a2a3e;
-  --chat-jarvis-bg: #fde4ee;
+  --chat-jarvis-bg: #fad0dd;
   --shadow: rgba(240,152,176,0.15);
   --radius: 20px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
 }
@@ -30,7 +30,7 @@
   --bg: #e8f0e0; --card-bg: #f8fcf4; --text: #3a4a2a; --text2: #6a7a5a; --text3: #9aaa8a;
   --border: #c8d8b8; --accent: #5a8a4a; --accent2: #c08040;
   --greeting-bg: #c8d8b8; --greeting-text: #2a3a1a;
-  --chat-jarvis-bg: #dce8d4;
+  --chat-jarvis-bg: #c8d8b8;
   --shadow: rgba(90,138,74,0.1);
   --radius: 12px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
 }
