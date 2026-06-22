@@ -41,8 +41,25 @@
   s.textContent = '@keyframes toast-in{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}@keyframes toast-out{from{opacity:1;transform:translateX(-50%) translateY(0)}to{opacity:0;transform:translateX(-50%) translateY(20px)}}';
   document.head.appendChild(s);
 
+  // Preview button (click the weather or countdown area)
+  function addPreviewButton() {
+    var ct = document.getElementById('countdown-widget');
+    if (!ct) { setTimeout(addPreviewButton, 1000); return; }
+    var btn = document.createElement('div');
+    btn.textContent = '💤 预览晚安提醒';
+    btn.style.cssText = 'font-size:12px;color:#aaa;padding:3px 0;cursor:pointer;margin-top:4px;';
+    btn.onclick = function(e) { e.stopPropagation(); showToast('🌙 夜深了，局外人。', '早点休息，明天贾维斯还在。', 4000); };
+    ct.appendChild(btn);
+  }
+
   // Check immediately
   check();
   // Check every 5 minutes
   setInterval(check, 300000);
+  // Add preview after page loads
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', addPreviewButton);
+  } else {
+    addPreviewButton();
+  }
 })();
