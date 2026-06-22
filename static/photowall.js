@@ -166,6 +166,8 @@
         .then(function(d) {
           if (d.status === 'ok' && d.url) {
             travelImg.style.backgroundImage = 'url(' + d.url + ')';
+            travelImg.style.backgroundSize = 'cover';
+            travelImg.style.backgroundPosition = 'center';
           }
         })
         .catch(function() {});
