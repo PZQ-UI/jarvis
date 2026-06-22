@@ -223,6 +223,13 @@ a { color: #667eea; text-decoration: none; }
     .hotspot-columns { flex-direction: column; }
 }
 
+/* === Daily Quote === */
+#daily-quote {
+  text-align: center; padding: 12px 16px; margin-top: 8px;
+  font-size: 14px; color: #888; background: #fdfcfa;
+  border-radius: 12px; line-height: 1.6;
+}
+
 /* === Weather Widget === */
 #weather-widget {
   position: fixed; top: 16px; right: 24px; z-index: 10001;
