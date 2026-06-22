@@ -36,12 +36,19 @@
 }
 
 [data-theme="cyber"] {
-  --bg: #f5f0ff; --card-bg: #fff; --text: #2a1a4a; --text2: #6a5a8a; --text3: #aa9ac8;
-  --border: #d0c0f0; --accent: #8833ff; --accent2: #ff33aa;
-  --greeting-bg: linear-gradient(135deg, #8833ff, #ff33aa); --greeting-text: #fff;
-  --chat-jarvis-bg: #faf5ff;
-  --shadow: 0 0 20px rgba(136,51,255,0.15);
-  --radius: 8px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --bg: #1a1a2e; --card-bg: rgba(20,20,50,0.85); --text: #e0d0ff; --text2: #a098c8; --text3: #7068a0;
+  --border: rgba(120,100,255,0.3); --accent: #a078ff; --accent2: #ff6090;
+  --greeting-bg: linear-gradient(135deg, #4020a0, #a02060); --greeting-text: #fff;
+  --chat-jarvis-bg: rgba(30,25,60,0.7);
+  --shadow: 0 0 24px rgba(120,100,255,0.2);
+  --radius: 10px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+[data-theme="cyber"] body {
+  background:
+    linear-gradient(rgba(120,100,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120,100,255,0.03) 1px, transparent 1px),
+    linear-gradient(180deg, #0a0a20 0%, #1a1040 50%, #0a0a20 100%) fixed;
+  background-size: 40px 40px, 40px 40px, 100% 100%;
 }
 
 [data-theme="glass"] {
