@@ -34,19 +34,21 @@
     { title: '蜂蜜不结晶', desc: '常温避光保存，不要放冰箱', link: 'https://www.bing.com/search?q=蜂蜜结晶预防方法' },
   ];
 
-  var WARM_POSTS = [
-    { title: '陌生人撑伞', desc: '雨天没带伞，路边阿姨递来一把，说"年轻人别淋着"', link: '' },
-    { title: '地铁让座', desc: '累了一天坐下，看到老人还是站起来，老人说"你坐，我下站到"', link: '' },
-    { title: '外卖小哥', desc: '暴雨天外卖迟了，小哥浑身湿透一直道歉，我给了五星+打赏', link: '' },
-    { title: '深夜便利店', desc: '凌晨加班回来，店员说"辛苦了，这个面包送你"', link: '' },
-    { title: '邻居送汤', desc: '独居发烧，邻居阿姨敲门送了一碗热鸡汤', link: '' },
-    { title: '图书馆纸条', desc: '考研压力大，桌上有人留纸条"加油，你一定可以"', link: '' },
-    { title: '公交司机', desc: '追公交跑不动了，司机竟然等了十秒还笑了笑', link: '' },
-    { title: '楼下早餐铺', desc: '老板记得我不吃香菜，每次都帮我挑出来', link: '' },
-    { title: '同事的咖啡', desc: '周一早上发现桌上放了杯咖啡，标签写着"周一加油☀️"', link: '' },
-    { title: '门卫大叔', desc: '每次回家大叔都说"回来了啊"，像家人一样温暖', link: '' },
-    { title: '失物招领', desc: '钱包丢了，好心人按身份证地址寄了回来，分文不少', link: '' },
-    { title: '花园奶奶', desc: '楼下奶奶种了好多花，每次路过都摘一朵送我', link: '' },
+  var PICKS = [
+    { title: '📖 《活着》', desc: '余华 · 人是为了活着本身而活着', link: 'https://www.bing.com/search?q=活着+余华+书评' },
+    { title: '📖 《小王子》', desc: '圣埃克苏佩里 · 真正重要的东西用眼睛是看不见的', link: 'https://www.bing.com/search?q=小王子+书评' },
+    { title: '📖 《三体》', desc: '刘慈欣 · 给岁月以文明，给时光以生命', link: 'https://www.bing.com/search?q=三体+刘慈欣+书评' },
+    { title: '📖 《百年孤独》', desc: '马尔克斯 · 魔幻现实主义的巅峰', link: 'https://www.bing.com/search?q=百年孤独+书评' },
+    { title: '📖 《人间值得》', desc: '中村恒子 · 90岁奶奶的人生智慧', link: 'https://www.bing.com/search?q=人间值得+书评' },
+    { title: '📖 《被讨厌的勇气》', desc: '岸见一郎 · 阿德勒心理学通俗读本', link: 'https://www.bing.com/search?q=被讨厌的勇气+书评' },
+    { title: '🎧 文化有限', desc: '每周聊一本书，轻松幽默有深度', link: 'https://www.bing.com/search?q=文化有限+播客' },
+    { title: '🎧 随机波动', desc: '三位女性媒体人的泛文化播客', link: 'https://www.bing.com/search?q=随机波动+播客' },
+    { title: '🎧 不合时宜', desc: '年轻人视角聊社会文化议题', link: 'https://www.bing.com/search?q=不合时宜+播客' },
+    { title: '📖 《局外人》', desc: '加缪 · 送给所有在人群中感到疏离的人', link: 'https://www.bing.com/search?q=局外人+加缪+书评' },
+    { title: '📖 《蛤蟆先生》', desc: '罗伯特 · 一本给成年人的心理疗愈书', link: 'https://www.bing.com/search?q=蛤蟆先生去看心理医生+书评' },
+    { title: '🎧 谐星聊天会', desc: '脱口秀演员聊日常，笑到肚子疼', link: 'https://www.bing.com/search?q=谐星聊天会+播客' },
+    { title: '🎧 日谈公园', desc: '文化类播客标杆，选题包罗万象', link: 'https://www.bing.com/search?q=日谈公园+播客' },
+    { title: '📖 《月亮与六便士》', desc: '毛姆 · 满地六便士，他却抬头看见了月亮', link: 'https://www.bing.com/search?q=月亮与六便士+书评' },
   ];
 
   var SCENERY = [
@@ -84,11 +86,11 @@
         '<div class="pw-desc" id="pw-tip-desc">点击学习</div>' +
       '</div>' +
 
-      // Card 3: Warm Post
-      '<div class="pw-card pw-tilt3" id="pw-warm">' +
-        '<div class="pw-img pw-img-cover" style="background:url(/static/pet/warm.jpg) center/cover;background-color:#fce4ec;"></div>' +
-        '<div class="pw-title" id="pw-warm-title">暖心故事</div>' +
-        '<div class="pw-desc" id="pw-warm-desc">点击看更多</div>' +
+      // Card 3: Daily Pick
+      '<div class="pw-card pw-tilt3" id="pw-pick">' +
+        '<div class="pw-img pw-img-cover" style="background:url(/static/pet/pick.jpg) center/cover;background-color:#e8f0e8;"></div>' +
+        '<div class="pw-title" id="pw-pick-title">每日推荐</div>' +
+        '<div class="pw-desc" id="pw-pick-desc">点击了解详情</div>' +
       '</div>' +
 
       // Card 4: Travel
@@ -114,17 +116,17 @@
       tipCard.onclick = function(e) { e.stopPropagation(); window.open(tip.link, '_blank'); };
     }
 
-    // Warm post
-    var warm = WARM_POSTS[d % WARM_POSTS.length];
-    var wTitle = el.querySelector('#pw-warm-title');
-    var wDesc = el.querySelector('#pw-warm-desc');
-    if (wTitle) wTitle.textContent = warm.title;
-    if (wDesc) wDesc.textContent = warm.desc;
-    var wCard = el.querySelector('#pw-warm');
-    if (wCard) {
-      wCard.style.cursor = 'pointer';
-      wCard.title = '点击查看更多暖心故事';
-      wCard.onclick = function(e) { e.stopPropagation(); window.open('https://www.bing.com/search?q=暖心小故事正能量', '_blank'); };
+    // Daily pick (book/podcast)
+    var pick = PICKS[d % PICKS.length];
+    var pTitle = el.querySelector('#pw-pick-title');
+    var pDesc = el.querySelector('#pw-pick-desc');
+    if (pTitle) pTitle.textContent = pick.title;
+    if (pDesc) pDesc.textContent = pick.desc;
+    var pCard = el.querySelector('#pw-pick');
+    if (pCard) {
+      pCard.style.cursor = 'pointer';
+      pCard.title = '点击查看详情';
+      pCard.onclick = function(e) { e.stopPropagation(); window.open(pick.link, '_blank'); };
     }
   }
 
