@@ -68,7 +68,7 @@
   var YARN_SVG = '<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="4 3" opacity="0.85"/><circle cx="32" cy="32" r="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="3 4" opacity="0.6"/><path d="M32 10 Q44 22 32 28 Q20 34 32 40 Q44 46 32 54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 3" opacity="0.5"/><circle cx="32" cy="32" r="5" fill="currentColor" opacity="0.35"/></svg>';
 
   // Hand-drawn TV SVG (open state)
-  var TV_SVG = '<svg width="140" height="100" viewBox="0 0 140 100"><rect x="10" y="30" width="90" height="60" rx="6" fill="var(--card-bg)" stroke="currentColor" stroke-width="2.5" stroke-dasharray="2 1" opacity="0.9"/><rect x="18" y="38" width="74" height="44" rx="3" fill="var(--greeting-bg)" opacity="0.8"/><line x1="10" y1="30" x2="4" y2="14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="4" cy="12" r="3" fill="currentColor" opacity="0.7"/><rect x="10" y="100" width="10" height="8" rx="2" fill="currentColor" opacity="0.6"/><rect x="36" y="100" width="10" height="8" rx="2" fill="currentColor" opacity="0.6"/><rect x="66" y="100" width="10" height="8" rx="2" fill="currentColor" opacity="0.6"/><text x="55" y="54" text-anchor="middle" font-size="9" fill="var(--accent)" font-style="italic">♪</text></svg>';
+  var TV_SVG = '<svg width="140" height="110" viewBox="0 0 140 110"><rect x="25" y="30" width="90" height="60" rx="6" fill="var(--card-bg)" stroke="currentColor" stroke-width="2.5" stroke-dasharray="2 1" opacity="0.9"/><rect x="33" y="38" width="74" height="44" rx="3" fill="var(--greeting-bg)" opacity="0.8"/><line x1="25" y1="30" x2="12" y2="14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="12" cy="12" r="3" fill="currentColor" opacity="0.7"/><rect x="25" y="100" width="10" height="8" rx="2" fill="currentColor" opacity="0.6"/><rect x="50" y="100" width="10" height="8" rx="2" fill="currentColor" opacity="0.6"/><rect x="75" y="100" width="10" height="8" rx="2" fill="currentColor" opacity="0.6"/><rect x="100" y="100" width="10" height="8" rx="2" fill="currentColor" opacity="0.6"/><text x="70" y="54" text-anchor="middle" font-size="9" fill="var(--accent)" font-style="italic">♪</text></svg>';
 
   function buildTV() {
     el = document.createElement('div');
@@ -107,13 +107,14 @@
     var today = getTodaySong();
     document.getElementById('tv-daily-name').textContent = today.name;
     document.getElementById('tv-daily-artist').textContent = '— ' + today.artist;
-    // Click to search externally
     document.getElementById('tv-daily-name').style.cursor = 'pointer';
-    document.getElementById('tv-daily-name').title = '点击在线试听';
+    document.getElementById('tv-daily-name').title = '点击在线搜索试听';
     document.getElementById('tv-daily-name').onclick = function(e) {
       e.stopPropagation();
-      window.open('https://music.163.com/#/search/m/?s=' + encodeURIComponent(today.name + ' ' + today.artist), '_blank');
+      fetchDailyPreview(today);
     };
+    // Auto-fetch preview
+    fetchDailyPreview(today);
 
     audio.ontimeupdate = updateUI;
     audio.onended = next;
@@ -148,6 +149,32 @@
       row.oncontextmenu = function(e) { e.stopPropagation(); e.preventDefault(); removeSong(i); };
       list.appendChild(row);
     });
+  }
+
+  function fetchDailyPreview(song) {
+    var query = song.name + ' ' + song.artist;
+    fetch('https://api.uomg.com/api/netease.search?key=' + encodeURIComponent(query) + '&limit=1')
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (d.code === 1 && d.data && d.data[0]) {
+          var s = d.data[0];
+          var url = s.url || s.mp3url || '';
+          if (url) {
+            document.getElementById('tv-daily-artist').textContent = '— ' + song.artist + ' ✅ 可播放';
+            document.getElementById('tv-daily-artist').style.color = 'var(--accent)';
+            // Add to playlist and play
+            playlist.unshift({ name: '每日推荐: ' + song.name + ' - ' + song.artist, src: url });
+            savePlaylist();
+            renderPlaylist();
+            play(0);
+          } else {
+            document.getElementById('tv-daily-artist').textContent = '— ' + song.artist + ' (点击重试)';
+          }
+        }
+      })
+      .catch(function() {
+        document.getElementById('tv-daily-artist').textContent = '— ' + song.artist + ' (试听需联网)';
+      });
   }
 
   function addSong() {
