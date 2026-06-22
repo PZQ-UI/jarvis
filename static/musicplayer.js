@@ -25,12 +25,29 @@
     // Daily hot song at index 0
     var day = new Date().getDate();
     var hot = dailyHits[day % dailyHits.length];
-    if (playlist[0].name.indexOf('每日推荐') !== 0) {
-      playlist.unshift(hot);
+    var hotName = hot.name.replace('每日推荐 🎵 ', '');
+    if (playlist.length === 0 || playlist[0].name.indexOf('每日推荐') !== 0) {
+      playlist.unshift({ name: hot.name, src: '' });
     } else {
-      playlist[0] = hot;
+      playlist[0] = { name: hot.name, src: playlist[0].src || '' };
     }
     currentIdx = 0;
+    // Fetch real audio URL for daily song
+    fetchDailySong(hotName);
+  }
+
+  function fetchDailySong(query) {
+    fetch('https://api.uomg.com/api/netease.search?key=' + encodeURIComponent(query) + '&limit=1')
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (d.code === 1 && d.data && d.data[0] && (d.data[0].url || d.data[0].mp3url)) {
+          playlist[0].src = d.data[0].url || d.data[0].mp3url;
+          if (currentIdx === 0 && audio.src === '' || audio.src === window.location.href + '/static/pet/music.mp3') {
+            play(0);
+          }
+        }
+      })
+      .catch(function() {});
   }
 
   function savePlaylist() {

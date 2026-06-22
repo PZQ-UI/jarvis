@@ -339,7 +339,7 @@ a { color: var(--accent); text-decoration: none; }
   width:210px; background:var(--card-bg); border-radius:var(--radius);
   box-shadow:0 8px 30px var(--shadow); padding:16px 24px; color:var(--text); font-size:13px;
 }
-.tv-drawing { text-align:center; margin-bottom:8px; color:var(--text); }
+.tv-drawing { text-align:center; margin-bottom:8px; color:var(--text); display:flex; justify-content:center; }
 .tv-drawing svg { max-width:100%; height:auto; }
 .tv-info-row { display:flex; align-items:center; gap:6px; margin-bottom:6px; }
 .tv-progress {
