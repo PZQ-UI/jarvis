@@ -638,47 +638,84 @@ function rpsGame() {
   };
 }
 
-// Game 3: 打气球
+// Game 3: 打气球 — progressive speed, scoring, leaderboard
 function balloonGame() {
   hideMenu();
-  var score = 0;
+  var score = 0, missed = 0, maxMiss = 5;
+  var speed = 5; // seconds, decreases over time
+  var elapsed = 0;
+
   var ov = document.createElement('div');
-  ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:rgba(135,206,235,0.6);';
-  var scoreEl = document.createElement('div');
-  scoreEl.style.cssText = 'position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:24px;font-weight:800;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,0.3);';
-  scoreEl.textContent = '🎈 ' + score;
-  ov.appendChild(scoreEl);
+  ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:rgba(135,206,235,0.6);cursor:crosshair;';
+
+  var hud = document.createElement('div');
+  hud.style.cssText = 'position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;gap:20px;font-size:18px;font-weight:800;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,0.3);';
+  hud.innerHTML = '<span>🎈 <span id="bl-score">0</span></span><span>💔 <span id="bl-miss">0</span>/'+maxMiss+'</span><span>⏱ <span id="bl-speed">5.0</span>s</span>';
+  ov.appendChild(hud);
+
   var closeBtn = document.createElement('div');
   closeBtn.textContent = '✕';
-  closeBtn.style.cssText = 'position:absolute;top:12px;right:20px;font-size:24px;color:#fff;cursor:pointer;';
-  closeBtn.onclick = function() { ov.remove(); };
+  closeBtn.style.cssText = 'position:absolute;top:12px;right:20px;font-size:24px;color:#fff;cursor:pointer;z-index:1;';
+  closeBtn.onclick = function() { clearInterval(ticker); ov.remove(); };
   ov.appendChild(closeBtn);
 
   function spawn() {
     var b = document.createElement('div');
-    b.textContent = ['🎈','🎈','🎈','🎈','💥'][Math.floor(Math.random()*5)];
-    b.style.cssText = 'position:absolute;font-size:'+(50+Math.random()*60)+'px;cursor:pointer;' +
+    b.textContent = '🎈';
+    var size = 50 + Math.random() * 50;
+    b.style.cssText = 'position:absolute;font-size:'+size+'px;cursor:pointer;' +
       'left:'+(5+Math.random()*90)+'%;bottom:-80px;' +
-      'animation:balloon-up '+(3+Math.random()*2)+'s linear forwards;';
+      'animation:balloon-up2 '+speed+'s linear forwards;';
+    var popped = false;
     b.onclick = function() {
+      if (popped) return; popped = true;
       score++;
-      scoreEl.textContent = '🎈 ' + score;
-      b.textContent = '💥';
-      b.style.animation = 'none';
-      b.style.fontSize = '50px';
+      document.getElementById('bl-score').textContent = score;
+      b.textContent = '💥'; b.style.animation = 'none';
       setTimeout(function() { b.remove(); }, 200);
     };
+    b.addEventListener('animationend', function() {
+      if (!popped) { missed++; document.getElementById('bl-miss').textContent = missed; }
+      b.remove();
+      if (missed >= maxMiss) gameOver();
+    });
     ov.appendChild(b);
-    setTimeout(function() { b.remove(); }, 5000);
   }
-  var spawner = setInterval(spawn, 900);
-  // CSS
+
+  function gameOver() {
+    clearInterval(spawner); clearInterval(ticker);
+    var best = getBest();
+    var isNew = score > best;
+    if (isNew) setBest(score);
+    var msg = document.createElement('div');
+    msg.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.8);color:#fff;padding:30px 40px;border-radius:16px;text-align:center;';
+    msg.innerHTML = '<div style="font-size:32px;font-weight:800;">🎈 ' + score + ' 个</div>' +
+      '<div style="margin:8px 0;font-size:14px;opacity:0.8;">🏆 最高纪录: ' + best + '</div>' +
+      (isNew ? '<div style="color:#ffd700;font-weight:700;">🎉 新纪录！</div>' : '') +
+      '<button id="bl-replay" style="margin-top:12px;padding:10px 24px;background:#e94560;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer;">再来一局</button>';
+    ov.appendChild(msg);
+    ov.querySelector('#bl-replay').onclick = function() { ov.remove(); balloonGame(); };
+  }
+
+  var spawner = setInterval(spawn, 800);
+  var ticker = setInterval(function() {
+    elapsed++;
+    speed = Math.max(1.5, 5 - elapsed * 0.15);
+    document.getElementById('bl-speed').textContent = speed.toFixed(1);
+  }, 1000);
+
   var s = document.createElement('style');
-  s.textContent = '@keyframes balloon-up{from{bottom:-60px;opacity:1}to{bottom:110%;opacity:0.3}}';
+  s.textContent = '@keyframes balloon-up2{from{bottom:-80px;opacity:1}to{bottom:110%;opacity:0.3}}';
   document.head.appendChild(s);
   document.body.appendChild(ov);
-  ov.oncontextmenu = function(e) { e.preventDefault(); ov.remove(); clearInterval(spawner); };
-  setTimeout(function() { clearInterval(spawner); }, 30000);
+  ov.oncontextmenu = function(e) { e.preventDefault(); clearInterval(spawner); clearInterval(ticker); ov.remove(); };
+}
+
+function getBest() {
+  try { return parseInt(localStorage.getItem('jarvis_balloon_best')) || 0; } catch(e) { return 0; }
+}
+function setBest(s) {
+  try { localStorage.setItem('jarvis_balloon_best', s); } catch(e) {}
 }
 
 function saveSettings() {
