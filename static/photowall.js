@@ -23,7 +23,7 @@
 
       // Card 1: Today's Picks
       '<div class="pw-card pw-tilt1" onclick="window.open(\'https://tophub.today\',\'_blank\')" title="点击查看今日热榜">' +
-        '<div class="pw-img" style="background:linear-gradient(135deg,#ffecd2,#fcb69f);display:flex;align-items:center;justify-content:center;font-size:28px;">📋</div>' +
+        '<div class="pw-img pw-img-cover" style="background:url(https://images.unsplash.com/photo-1504711434969-e33886168d6c?w=400&h=300&fit=crop) center/cover;"></div>' +
         '<div class="pw-title">今日必看</div>' +
         '<div class="pw-desc">文章 · 热榜 · 精选</div>' +
       '</div>' +
