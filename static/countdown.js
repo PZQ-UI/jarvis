@@ -79,12 +79,13 @@
       }
 
       var row = document.createElement('div');
-      row.style.cssText = 'font-size:13px;padding:2px 0;color:#666;';
+      row.style.cssText = 'font-size:13px;padding:2px 0;color:#666;cursor:pointer;';
+      row.title = '点击预览满屏祝福';
       row.textContent = item.emoji + ' ' + item.name + ' · ' + label;
+      row.onclick = function() { triggerCelebration({ name: item.name, emoji: item.emoji }); };
       if (item.type === 'custom') {
-        row.style.cursor = 'pointer';
-        row.title = '点击编辑 | 右键删除';
-        row.onclick = function() { editCustom(i); };
+        row.title = '点击预览 | 双击编辑 | 右键删除';
+        row.ondblclick = function() { editCustom(i); };
         row.oncontextmenu = function(e) { e.preventDefault(); deleteCustom(i); };
       }
       listEl.appendChild(row);
@@ -111,12 +112,6 @@
     addBtn.onclick = addCustom;
     listEl.appendChild(addBtn);
 
-    // Preview celebration button
-    var prevBtn = document.createElement('div');
-    prevBtn.textContent = '🎊 预览撒花效果';
-    prevBtn.style.cssText = 'font-size:12px;color:#e94560;padding:3px 0;cursor:pointer;margin-top:2px;';
-    prevBtn.onclick = function() { triggerCelebration({ name: '局外人生日', emoji: '🎂' }); };
-    listEl.appendChild(prevBtn);
   }
 
   function addCustom() {
