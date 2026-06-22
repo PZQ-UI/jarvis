@@ -2,8 +2,8 @@
 :root, [data-theme="day"] {
   --bg: #f0f2f5; --card-bg: #fff; --text: #333; --text2: #666; --text3: #999;
   --border: #e0e0e0; --accent: #667eea; --accent2: #e94560;
-  --greeting-bg: #6b5b4f; --greeting-text: #f0e8e0;
-  --chat-jarvis-bg: #d8d0c8;
+  --greeting-bg: #5a4030; --greeting-text: #f5ede0;
+  --chat-jarvis-bg: #c8b8a8;
   --shadow: rgba(0,0,0,0.06);
   --radius: 12px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
 }
@@ -11,8 +11,8 @@
 [data-theme="night"] {
   --bg: #1a1a2e; --card-bg: #2a2a3e; --text: #e0e0e0; --text2: #aaa; --text3: #777;
   --border: #3a3a4e; --accent: #8899ff; --accent2: #ff6b81;
-  --greeting-bg: #3a3a6a; --greeting-text: #eee;
-  --chat-jarvis-bg: #3a3a55;
+  --greeting-bg: #4a4a8a; --greeting-text: #fff;
+  --chat-jarvis-bg: #4a4a6a;
   --shadow: rgba(0,0,0,0.3);
   --radius: 12px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
 }
