@@ -4,18 +4,35 @@
     { name: '内置BGM', src: '/static/pet/music.mp3' },
     { name: '内置BGM (wav)', src: '/static/pet/bgm.wav' },
   ];
+  var dailySongs = [
+    { name: '晴天', artist: '周杰伦' },
+    { name: '夜曲', artist: '周杰伦' },
+    { name: '稻香', artist: '周杰伦' },
+    { name: '起风了', artist: '买辣椒也用券' },
+    { name: '孤勇者', artist: '陈奕迅' },
+    { name: '错位时空', artist: '艾辰' },
+    { name: '赤伶', artist: 'HITA' },
+    { name: '年少有为', artist: '李荣浩' },
+    { name: '光年之外', artist: '邓紫棋' },
+    { name: '平凡之路', artist: '朴树' },
+    { name: '演员', artist: '薛之谦' },
+    { name: '体面', artist: '于文文' },
+  ];
   var currentIdx = 0;
   var audio = new Audio();
   var el, isOpen = false;
+
+  function getTodaySong() {
+    var day = new Date().getDate();
+    return dailySongs[day % dailySongs.length];
+  }
 
   function loadPlaylist() {
     try {
       var s = localStorage.getItem('jarvis_playlist');
       if (s) playlist = JSON.parse(s);
     } catch(e) {}
-    // Daily rotation
-    var day = new Date().getDate();
-    currentIdx = day % playlist.length;
+    currentIdx = 0;
   }
 
   function savePlaylist() {
@@ -61,6 +78,9 @@
       '<div class="tv-icon yarn" id="tv-icon">' + YARN_SVG + '</div>' +
       '<div class="tv-panel" id="tv-panel" style="display:none;">' +
         '<div class="tv-drawing">' + TV_SVG + '</div>' +
+        '<div style="text-align:center;font-size:11px;color:var(--accent2);margin-bottom:4px;">🎵 今日推荐</div>' +
+        '<div style="text-align:center;font-size:13px;font-weight:600;margin-bottom:2px;" id="tv-daily-name"></div>' +
+        '<div style="text-align:center;font-size:11px;color:var(--text3);margin-bottom:8px;" id="tv-daily-artist"></div>' +
         '<div class="tv-info-row"><span>📻</span><span id="tv-song-name">--</span></div>' +
         '<input type="range" id="tv-progress" min="0" max="100" value="0" class="tv-progress">' +
         '<div class="tv-controls">' +
@@ -82,6 +102,18 @@
       if (audio.duration) audio.currentTime = (this.value / 100) * audio.duration;
     };
     el.querySelector('.tv-add').onclick = function(e) { e.stopPropagation(); addSong(); };
+
+    // Set daily recommendation
+    var today = getTodaySong();
+    document.getElementById('tv-daily-name').textContent = today.name;
+    document.getElementById('tv-daily-artist').textContent = '— ' + today.artist;
+    // Click to search externally
+    document.getElementById('tv-daily-name').style.cursor = 'pointer';
+    document.getElementById('tv-daily-name').title = '点击在线试听';
+    document.getElementById('tv-daily-name').onclick = function(e) {
+      e.stopPropagation();
+      window.open('https://music.163.com/#/search/m/?s=' + encodeURIComponent(today.name + ' ' + today.artist), '_blank');
+    };
 
     audio.ontimeupdate = updateUI;
     audio.onended = next;
