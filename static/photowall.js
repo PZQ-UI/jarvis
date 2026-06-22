@@ -11,6 +11,27 @@
     { title: '毛巾变硬', desc: '白醋+小苏打泡洗，毛巾恢复柔软', link: 'https://www.baidu.com/s?wd=毛巾变硬怎么恢复柔软' },
     { title: '眼镜当手机支架', desc: '墨镜倒过来就是手机支架', link: 'https://www.baidu.com/s?wd=生活小妙招手机支架' },
     { title: '切洋葱不流泪', desc: '先放冰箱冻10分钟再切', link: 'https://www.baidu.com/s?wd=切洋葱不流泪的方法' },
+    { title: '鞋子除臭', desc: '茶包或小苏打放鞋里过夜', link: 'https://www.baidu.com/s?wd=鞋子除臭小妙招' },
+    { title: '马桶清洁', desc: '可乐倒进去泡一小时再冲', link: 'https://www.baidu.com/s?wd=可乐清洁马桶方法' },
+    { title: '银饰变亮', desc: '牙膏+软布擦拭，银饰恢复光泽', link: 'https://www.baidu.com/s?wd=银饰清洗变亮方法' },
+    { title: '窗户不留水痕', desc: '白醋+水1:1，擦窗不留痕', link: 'https://www.baidu.com/s?wd=擦窗户不留水痕妙招' },
+    { title: '枕头除螨', desc: '保鲜袋密封放阳光下暴晒3小时', link: 'https://www.baidu.com/s?wd=枕头除螨小妙招' },
+    { title: '衣服防静电', desc: '喷一点点水或涂护手霜在衣物内侧', link: 'https://www.baidu.com/s?wd=衣服防静电小妙招' },
+    { title: '铁锅防锈', desc: '洗净擦干后涂一层薄油', link: 'https://www.baidu.com/s?wd=铁锅防锈保养方法' },
+    { title: '柠檬去腥', desc: '切菜板用柠檬片擦拭去腥味', link: 'https://www.baidu.com/s?wd=柠檬去腥味砧板清洁' },
+    { title: '快速剥蒜', desc: '蒜瓣放碗里盖上盖子猛摇30秒', link: 'https://www.baidu.com/s?wd=快速剥蒜皮小妙招' },
+    { title: '米饭防粘锅', desc: '煮饭前滴几滴油，米饭粒粒分明', link: 'https://www.baidu.com/s?wd=煮饭不粘锅小妙招' },
+    { title: '鲜花保鲜', desc: '花瓶水里加一点白糖+白醋', link: 'https://www.baidu.com/s?wd=鲜花保鲜延长时间方法' },
+    { title: '牛仔裤不褪色', desc: '第一次洗加盐水浸泡固色', link: 'https://www.baidu.com/s?wd=牛仔裤固色不褪色方法' },
+    { title: '水龙头水渍', desc: '牙膏+干布擦拭，光亮如新', link: 'https://www.baidu.com/s?wd=水龙头水渍清洁方法' },
+    { title: '蚊虫叮咬止痒', desc: '肥皂水涂抹，碱性和毒素马上止痒', link: 'https://www.baidu.com/s?wd=蚊虫叮咬止痒小妙招' },
+    { title: '毛衣防缩水', desc: '冷水手洗+护发素浸泡10分钟', link: 'https://www.baidu.com/s?wd=毛衣不缩水清洗方法' },
+    { title: '抽屉变顺滑', desc: '蜡烛在滑轨上摩擦，抽屉轻松拉', link: 'https://www.baidu.com/s?wd=抽屉卡顿润滑小妙招' },
+    { title: '口香糖粘衣服', desc: '冰块敷硬后轻轻刮掉', link: 'https://www.baidu.com/s?wd=口香糖粘衣服怎么去除' },
+    { title: '毛巾架挂锅盖', desc: '毛巾架倒着装，完美收纳锅盖', link: 'https://www.baidu.com/s?wd=厨房收纳锅盖妙招' },
+    { title: '手机进水', desc: '立即关机放大米里24小时', link: 'https://www.baidu.com/s?wd=手机进水急救方法' },
+    { title: '煮饺子不粘', desc: '水里加一点盐，饺子皮不会破', link: 'https://www.baidu.com/s?wd=煮饺子不粘不破小技巧' },
+    { title: '蜂蜜不结晶', desc: '常温避光保存，不要放冰箱', link: 'https://www.baidu.com/s?wd=蜂蜜结晶预防方法' },
   ];
 
   var SCENERY = [
@@ -43,7 +64,7 @@
 
       // Card 2: Daily Tip / Tutorial
       '<div class="pw-card pw-tilt2" id="pw-tip">' +
-        '<div class="pw-img" style="background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;font-size:32px;">💡</div>' +
+        '<div class="pw-img pw-img-cover" style="background:url(/static/pet/tips.jpg) center/cover;background-color:#e8e4f0;"></div>' +
         '<div class="pw-title" id="pw-tip-title">每日小技巧</div>' +
         '<div class="pw-desc" id="pw-tip-desc">点击学习</div>' +
       '</div>' +
