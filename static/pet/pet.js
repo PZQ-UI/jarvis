@@ -659,7 +659,7 @@ function balloonGame() {
     b.textContent = ['🎈','🎈','🎈','🎈','💥'][Math.floor(Math.random()*5)];
     b.style.cssText = 'position:absolute;font-size:'+(50+Math.random()*60)+'px;cursor:pointer;' +
       'left:'+(5+Math.random()*90)+'%;bottom:-80px;' +
-      'animation:balloon-up '+(4+Math.random()*4)+'s linear forwards;';
+      'animation:balloon-up '+(3+Math.random()*2)+'s linear forwards;';
     b.onclick = function() {
       score++;
       scoreEl.textContent = '🎈 ' + score;
