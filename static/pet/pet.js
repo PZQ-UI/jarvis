@@ -657,9 +657,9 @@ function balloonGame() {
   function spawn() {
     var b = document.createElement('div');
     b.textContent = ['🎈','🎈','🎈','🎈','💥'][Math.floor(Math.random()*5)];
-    b.style.cssText = 'position:absolute;font-size:'+(30+Math.random()*40)+'px;cursor:pointer;' +
-      'left:'+(10+Math.random()*80)+'%;bottom:-60px;' +
-      'animation:balloon-up '+(2+Math.random()*3)+'s linear forwards;';
+    b.style.cssText = 'position:absolute;font-size:'+(50+Math.random()*60)+'px;cursor:pointer;' +
+      'left:'+(5+Math.random()*90)+'%;bottom:-80px;' +
+      'animation:balloon-up '+(4+Math.random()*4)+'s linear forwards;';
     b.onclick = function() {
       score++;
       scoreEl.textContent = '🎈 ' + score;
@@ -671,7 +671,7 @@ function balloonGame() {
     ov.appendChild(b);
     setTimeout(function() { b.remove(); }, 5000);
   }
-  var spawner = setInterval(spawn, 600);
+  var spawner = setInterval(spawn, 900);
   // CSS
   var s = document.createElement('style');
   s.textContent = '@keyframes balloon-up{from{bottom:-60px;opacity:1}to{bottom:110%;opacity:0.3}}';
