@@ -26,22 +26,44 @@
   --radius: 20px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
 }
 
-[data-theme="dark"] {
-  --bg: #111; --card-bg: #1e1e1e; --text: #ddd; --text2: #999; --text3: #666;
-  --border: #333; --accent: #7799ff; --accent2: #ff5577;
-  --greeting-bg: #000; --greeting-text: #bbb;
-  --chat-jarvis-bg: #1e1e1e;
-  --shadow: rgba(0,0,0,0.5);
+[data-theme="forest"] {
+  --bg: #e8f0e0; --card-bg: #f8fcf4; --text: #3a4a2a; --text2: #6a7a5a; --text3: #9aaa8a;
+  --border: #c8d8b8; --accent: #5a8a4a; --accent2: #c08040;
+  --greeting-bg: #d8e8c8; --greeting-text: #3a4a2a;
+  --chat-jarvis-bg: #eef5e6;
+  --shadow: rgba(90,138,74,0.1);
   --radius: 12px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
 }
 
-[data-theme="pixel"] {
-  --bg: #c8c8c8; --card-bg: #f0e8d8; --text: #2a1a0a; --text2: #5a4a3a; --text3: #8a7a6a;
-  --border: 3px solid #2a1a0a; --accent: #e04040; --accent2: #4040e0;
-  --greeting-bg: #e0d0b8; --greeting-text: #2a1a0a;
-  --chat-jarvis-bg: #e8dcc8;
-  --shadow: 4px 4px 0 #2a1a0a;
-  --radius: 0; --font: "Press Start 2P",monospace;
+[data-theme="cyber"] {
+  --bg: #0a0a1a; --card-bg: #111133; --text: #d0d0ff; --text2: #8888cc; --text3: #6666aa;
+  --border: #3333aa; --accent: #00ffff; --accent2: #ff00ff;
+  --greeting-bg: #000022; --greeting-text: #ccccff;
+  --chat-jarvis-bg: #151535;
+  --shadow: 0 0 20px rgba(0,255,255,0.15);
+  --radius: 4px; --font: "Courier New","PingFang SC",monospace;
+}
+
+[data-theme="glass"] {
+  --bg: transparent; --card-bg: rgba(255,255,255,0.25); --text: #222; --text2: #555; --text3: #888;
+  --border: rgba(255,255,255,0.4); --accent: rgba(102,126,234,0.9); --accent2: rgba(233,69,96,0.9);
+  --greeting-bg: rgba(255,255,255,0.3); --greeting-text: #222;
+  --chat-jarvis-bg: rgba(255,255,255,0.2);
+  --shadow: 0 8px 32px rgba(0,0,0,0.1);
+  --radius: 20px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+[data-theme="glass"] body {
+  background: linear-gradient(135deg, #e8d5f5 0%, #d5e8f5 30%, #f5e8d5 60%, #e8f5d5 100%) fixed;
+}
+[data-theme="glass"] .greeting-card,
+[data-theme="glass"] .chat-box,
+[data-theme="glass"] .hotspot-list,
+[data-theme="glass"] .bottom-bar,
+[data-theme="glass"] .topic-card,
+[data-theme="glass"] #weather-widget,
+[data-theme="glass"] #countdown-widget {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 /* === Reset & Base === */
