@@ -122,7 +122,9 @@
     audio.onended = next;
     audio.onloadedmetadata = updateUI;
     renderPlaylist();
-    play();
+    // Don't auto-play — wait for user to click play
+    audio.src = playlist[0].src;
+    updateUI();
   }
 
   function togglePanel() {
