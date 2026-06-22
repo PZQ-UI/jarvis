@@ -333,8 +333,14 @@ a { color: var(--accent); text-decoration: none; }
 
 /* === Music TV Player === */
 #music-tv { position:fixed; bottom:76px; right:24px; z-index:9998; display:flex; flex-direction:column; align-items:flex-end; }
-.tv-icon { cursor:pointer; width:72px; height:72px; color:var(--text2); transition:color .3s; margin-right:69px; }
-.tv-icon:hover { color:var(--accent); }
+.tv-icon { cursor:pointer; width:80px; height:80px; color:var(--text2); transition:color .3s; margin-right:65px; animation: yarn-roll 4s ease-in-out infinite alternate; }
+.tv-icon:hover { color:var(--accent); animation-play-state:paused; }
+@keyframes yarn-roll {
+  0% { transform:translateX(0) rotate(0deg); }
+  30% { transform:translateX(-18px) rotate(30deg); }
+  70% { transform:translateX(12px) rotate(-20deg); }
+  100% { transform:translateX(-6px) rotate(10deg); }
+}
 .tv-panel {
   width:210px; background:var(--card-bg); border-radius:var(--radius);
   box-shadow:0 8px 30px var(--shadow); padding:16px 24px; color:var(--text); font-size:13px;
