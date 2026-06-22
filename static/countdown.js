@@ -177,7 +177,7 @@
     if (!weather) { setTimeout(init, 300); return; }
     el = document.createElement('div');
     el.id = 'countdown-widget';
-    el.innerHTML = '<div style="font-size:16px;font-weight:700;margin-bottom:10px;opacity:0.7;display:flex;align-items:center;gap:6px;"><span style="font-size:20px;">⏳</span> 纪念日 · 倒计时</div>';
+    el.innerHTML = '<div style="font-size:18px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:6px;"><span style="font-size:22px;">⏳</span> 纪念日 · 倒计时</div>';
     listEl = document.createElement('div');
     el.appendChild(listEl);
     weather.parentNode.insertBefore(el, weather.nextSibling);
