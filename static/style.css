@@ -225,7 +225,7 @@ a { color: #667eea; text-decoration: none; }
 
 /* === Daily Quote === */
 #daily-quote {
-  text-align: center; padding: 12px 16px; margin-top: 8px;
+  text-align: center; padding: 12px 16px; margin: 8px 0 20px 0;
   font-size: 14px; color: #888; background: #fdfcfa;
   border-radius: 12px; line-height: 1.6;
 }
