@@ -55,6 +55,7 @@
     btn2.onclick = function(e) { e.stopPropagation(); showToast('☕ 午间小憩提醒', '休息十分钟，下午精神百倍。', 4000); };
     ct.appendChild(btn);
     ct.appendChild(btn2);
+    return;
   }
 
   // Check immediately
