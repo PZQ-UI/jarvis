@@ -65,7 +65,7 @@
   }
 
   // Hand-drawn yarn ball SVG (closed state)
-  var YARN_SVG = '<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="4 3" opacity="0.85"/><circle cx="32" cy="32" r="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="3 4" opacity="0.6"/><path d="M32 10 Q44 22 32 28 Q20 34 32 40 Q44 46 32 54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 3" opacity="0.5"/><circle cx="32" cy="32" r="5" fill="currentColor" opacity="0.35"/></svg>';
+  var YARN_SVG = '<svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="26" fill="none" stroke="currentColor" stroke-width="3.5" stroke-dasharray="5 3" opacity="0.85"/><circle cx="36" cy="36" r="16" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="3 5" opacity="0.6"/><path d="M36 10 Q48 24 36 32 Q24 40 36 48 Q48 56 36 62" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 3" opacity="0.5"/><circle cx="36" cy="36" r="6" fill="currentColor" opacity="0.35"/></svg>';
 
   // Hand-drawn TV SVG (open state)
   var TV_SVG = '<svg width="140" height="110" viewBox="0 0 140 110"><rect x="25" y="30" width="90" height="60" rx="6" fill="var(--card-bg)" stroke="currentColor" stroke-width="2.5" stroke-dasharray="2 1" opacity="0.9"/><rect x="33" y="38" width="74" height="44" rx="3" fill="var(--greeting-bg)" opacity="0.8"/><line x1="25" y1="30" x2="12" y2="14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="12" cy="12" r="3" fill="currentColor" opacity="0.7"/><rect x="25" y="100" width="10" height="8" rx="2" fill="currentColor" opacity="0.6"/><rect x="50" y="100" width="10" height="8" rx="2" fill="currentColor" opacity="0.6"/><rect x="75" y="100" width="10" height="8" rx="2" fill="currentColor" opacity="0.6"/><rect x="100" y="100" width="10" height="8" rx="2" fill="currentColor" opacity="0.6"/><text x="70" y="54" text-anchor="middle" font-size="9" fill="var(--accent)" font-style="italic">♪</text></svg>';
@@ -77,6 +77,7 @@
     el.innerHTML =
       '<div class="tv-icon yarn" id="tv-icon">' + YARN_SVG + '</div>' +
       '<div class="tv-panel" id="tv-panel" style="display:none;">' +
+        '<div class="tv-close-btn" id="tv-close">✕</div>' +
         '<div class="tv-drawing">' + TV_SVG + '</div>' +
         '<div style="text-align:center;font-size:11px;color:var(--accent2);margin-bottom:4px;">🎵 今日推荐</div>' +
         '<div style="text-align:center;font-size:13px;font-weight:600;margin-bottom:2px;" id="tv-daily-name"></div>' +
@@ -94,6 +95,7 @@
     document.body.appendChild(el);
 
     el.querySelector('#tv-icon').onclick = function() { togglePanel(); };
+    el.querySelector('#tv-close').onclick = function(e) { e.stopPropagation(); togglePanel(); };
     document.getElementById('tv-play-btn').onclick = function(e) { e.stopPropagation(); togglePlay(); };
     document.getElementById('tv-prev-btn').onclick = function(e) { e.stopPropagation(); prev(); };
     document.getElementById('tv-next-btn').onclick = function(e) { e.stopPropagation(); next(); };

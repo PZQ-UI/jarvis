@@ -332,13 +332,19 @@ a { color: var(--accent); text-decoration: none; }
 }
 
 /* === Music TV Player === */
-#music-tv { position:fixed; bottom:76px; right:24px; z-index:9998; }
-.tv-icon { cursor:pointer; width:48px; height:48px; color:var(--text2); transition:color .3s; }
+#music-tv { position:fixed; bottom:76px; right:24px; z-index:9998; display:flex; flex-direction:column; align-items:flex-end; }
+.tv-icon { cursor:pointer; width:72px; height:72px; color:var(--text2); transition:color .3s; margin-right:69px; }
 .tv-icon:hover { color:var(--accent); }
 .tv-panel {
   width:210px; background:var(--card-bg); border-radius:var(--radius);
   box-shadow:0 8px 30px var(--shadow); padding:16px 24px; color:var(--text); font-size:13px;
+  position:relative;
 }
+.tv-close-btn {
+  position:absolute; top:6px; right:10px; cursor:pointer;
+  font-size:16px; color:var(--text3); line-height:1;
+}
+.tv-close-btn:hover { color:var(--accent2); }
 .tv-drawing { margin-bottom:8px; color:var(--text); }
 .tv-drawing svg { display:block; margin:0 auto; max-width:100%; height:auto; }
 .tv-info-row { display:flex; align-items:center; gap:6px; margin-bottom:6px; }
