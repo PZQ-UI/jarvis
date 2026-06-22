@@ -1,4 +1,4 @@
-// JARVIS — Weather & Time Greeting
+// JARVIS — Weather, Time & Clothing
 (function() {
   var el;
 
@@ -12,13 +12,33 @@
     return '夜深了 🌙';
   }
 
+  function clothingTip(temp, code) {
+    if (temp >= 35) return '建议短袖短裤，注意防晒';
+    if (temp >= 28) return '建议短袖，轻薄透气';
+    if (temp >= 22) return '建议薄长袖或短袖+薄外套';
+    if (temp >= 16) return '建议长袖+薄外套';
+    if (temp >= 10) return '建议毛衣+外套';
+    if (temp >= 0)  return '建议厚外套+围巾';
+    return '建议羽绒服+保暖衣物';
+  }
+
+  function weatherIcon(code) {
+    if (code <= 1) return '☀️';
+    if (code <= 3) return '🌤️';
+    if (code <= 48) return '☁️';
+    if (code <= 57) return '🌧️';
+    if (code <= 67) return '🌧️';
+    if (code <= 77) return '❄️';
+    if (code <= 82) return '🌧️';
+    return '⛈️';
+  }
+
   function updateTime() {
     var now = new Date();
     var h = now.getHours();
     var m = now.getMinutes();
-    var timeStr = h + ':' + (m < 10 ? '0' + m : m);
     document.getElementById('w-greeting').textContent = getGreeting(h);
-    document.getElementById('w-time').textContent = timeStr;
+    document.getElementById('w-time').textContent = h + ':' + (m < 10 ? '0' + m : m);
   }
 
   function fetchWeather(lat, lon) {
@@ -27,46 +47,63 @@
       .then(function(r) { return r.json(); })
       .then(function(data) {
         var w = data.current_weather;
-        var code = w.weathercode;
         var temp = Math.round(w.temperature);
-        var icon = '';
-        if (code <= 1) icon = '☀️';
-        else if (code <= 3) icon = '⛅';
-        else if (code <= 48) icon = '☁️';
-        else if (code <= 57) icon = '🌧️';
-        else if (code <= 67) icon = '🌧️';
-        else if (code <= 77) icon = '❄️';
-        else if (code <= 82) icon = '🌧️';
-        else icon = '⛈️';
-        document.getElementById('w-weather').textContent = icon + ' ' + temp + '°C';
+        var code = w.weathercode;
+        document.getElementById('w-temp').textContent = weatherIcon(code) + ' ' + temp + '°C';
+        document.getElementById('w-clothing').textContent = clothingTip(temp, code);
       })
       .catch(function() {
-        document.getElementById('w-weather').textContent = '';
+        document.getElementById('w-temp').textContent = '';
+        document.getElementById('w-clothing').textContent = '';
       });
+  }
+
+  function fetchLocation(lat, lon) {
+    fetch('https://ipapi.co/' + lat + ',' + lon + '/json/')
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        var city = d.city || d.region || '';
+        if (city) document.getElementById('w-city').textContent = city;
+      })
+      .catch(function() {});
   }
 
   function init() {
     el = document.createElement('div');
     el.id = 'weather-widget';
     el.innerHTML =
-      '<span id="w-greeting"></span>' +
-      '<span id="w-weather" style="margin-left:10px;"></span>' +
-      '<span id="w-time" style="margin-left:12px;font-weight:700;"></span>';
+      '<div style="font-size:22px;font-weight:700;line-height:1.3;">' +
+        '<span id="w-greeting"></span>' +
+        '<span id="w-time" style="margin-left:10px;"></span>' +
+      '</div>' +
+      '<div style="font-size:14px;color:#666;margin-top:4px;">' +
+        '<span id="w-city"></span>' +
+      '</div>' +
+      '<div style="font-size:16px;margin-top:4px;">' +
+        '<span id="w-temp"></span>' +
+      '</div>' +
+      '<div style="font-size:13px;color:#888;margin-top:2px;">' +
+        '<span id="w-clothing" style="font-style:italic;"></span>' +
+      '</div>';
     document.body.appendChild(el);
 
     updateTime();
     setInterval(updateTime, 30000);
 
-    // Get location
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
-        function(pos) { fetchWeather(pos.coords.latitude, pos.coords.longitude); },
+        function(pos) {
+          fetchWeather(pos.coords.latitude, pos.coords.longitude);
+          fetchLocation(pos.coords.latitude, pos.coords.longitude);
+        },
         function() {
-          // Fallback: IP-based location
           fetch('https://ipapi.co/json/')
             .then(function(r) { return r.json(); })
-            .then(function(d) { fetchWeather(d.latitude, d.longitude); })
-            .catch(function() { document.getElementById('w-weather').textContent = ''; });
+            .then(function(d) {
+              fetchWeather(d.latitude, d.longitude);
+              fetchLocation(d.latitude, d.longitude);
+            })
+            .catch(function() {});
         }
       );
     }
