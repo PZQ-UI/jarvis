@@ -110,6 +110,13 @@
     addBtn.style.cssText = 'font-size:12px;color:#aaa;padding:3px 0;cursor:pointer;margin-top:2px;';
     addBtn.onclick = addCustom;
     listEl.appendChild(addBtn);
+
+    // Preview celebration button
+    var prevBtn = document.createElement('div');
+    prevBtn.textContent = '🎊 预览撒花效果';
+    prevBtn.style.cssText = 'font-size:12px;color:#e94560;padding:3px 0;cursor:pointer;margin-top:2px;';
+    prevBtn.onclick = function() { triggerCelebration({ name: '局外人生日', emoji: '🎂' }); };
+    listEl.appendChild(prevBtn);
   }
 
   function addCustom() {
