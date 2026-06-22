@@ -59,13 +59,23 @@
   }
 
   function fetchLocation() {
-    fetch('https://ipapi.co/json/')
+    // Try multiple free IP geo APIs for accuracy
+    fetch('https://api.ip.sb/geoip/')
       .then(function(r) { return r.json(); })
       .then(function(d) {
-        var city = d.city || d.region || d.country_name || '';
+        var city = d.city || d.region || '';
         if (city) document.getElementById('w-city').textContent = city;
       })
-      .catch(function() {});
+      .catch(function() {
+        // Fallback
+        fetch('https://ipapi.co/json/')
+          .then(function(r) { return r.json(); })
+          .then(function(d) {
+            var city = d.city || d.region || '';
+            if (city) document.getElementById('w-city').textContent = city;
+          })
+          .catch(function() {});
+      });
   }
 
   function init() {
@@ -76,11 +86,9 @@
         '<span id="w-greeting"></span>' +
         '<span id="w-time" style="margin-left:10px;"></span>' +
       '</div>' +
-      '<div style="font-size:14px;color:#666;margin-top:4px;">' +
-        '<span id="w-city"></span>' +
-      '</div>' +
       '<div style="font-size:16px;margin-top:4px;">' +
         '<span id="w-temp"></span>' +
+        '<span id="w-city" style="margin-left:8px;font-size:13px;color:#888;"></span>' +
       '</div>' +
       '<div style="font-size:13px;color:#888;margin-top:2px;">' +
         '<span id="w-clothing" style="font-style:italic;"></span>' +
