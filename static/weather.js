@@ -46,13 +46,15 @@
   }
 
   function init() {
+    console.log('weather init');
     el = document.createElement('div');
     el.id = 'weather-widget';
     el.innerHTML =
-      '<span id="w-greeting"></span>' +
-      '<span id="w-weather" style="margin-left:10px;"></span>' +
-      '<span id="w-time" style="margin-left:10px;font-weight:700;"></span>';
+      '<span id="w-greeting">--</span>' +
+      '<span id="w-weather" style="margin-left:10px;">--</span>' +
+      '<span id="w-time" style="margin-left:10px;font-weight:700;">--:--</span>';
     document.body.appendChild(el);
+    console.log('weather appended', el);
 
     updateTime();
     setInterval(updateTime, 30000);
