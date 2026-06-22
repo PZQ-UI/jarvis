@@ -1,7 +1,7 @@
 // JARVIS — Theme Manager
 (function() {
-  var themes = ['auto','day','night','cute','forest','cream','glass'];
-  var themeNames = { auto:'🌓 自动', day:'☀️ 昼', night:'🌙 夜', cute:'💖 萌系', forest:'🌿 森系', cream:'🧈 奶油', glass:'✨ 毛玻璃' };
+  var themes = ['auto','day','night','cute','forest','cyber','glass'];
+  var themeNames = { auto:'🌓 自动', day:'☀️ 昼', night:'🌙 夜', cute:'💖 萌系', forest:'🌿 森系', cyber:'💜 赛博', glass:'✨ 毛玻璃' };
 
   function currentTheme() {
     try { return localStorage.getItem('jarvis_theme') || 'auto'; } catch(e) { return 'auto'; }
@@ -75,7 +75,7 @@
   }
 
   function getIcon(t) {
-    var icons = { auto:'🌓', day:'☀️', night:'🌙', cute:'💖', forest:'🌿', cream:'🧈', glass:'✨' };
+    var icons = { auto:'🌓', day:'☀️', night:'🌙', cute:'💖', forest:'🌿', cyber:'💜', glass:'✨' };
     return icons[t] || '🎨';
   }
 

@@ -35,13 +35,13 @@
   --radius: 12px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
 }
 
-[data-theme="cream"] {
-  --bg: #fef9ef; --card-bg: #fffdf7; --text: #5a4a2a; --text2: #8a7a4a; --text3: #baa87a;
-  --border: #f0e0c0; --accent: #d4a040; --accent2: #e08060;
-  --greeting-bg: #fef5e0; --greeting-text: #5a4a2a;
-  --chat-jarvis-bg: #fff8ee;
-  --shadow: rgba(200,160,80,0.12);
-  --radius: 16px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+[data-theme="cyber"] {
+  --bg: #f5f0ff; --card-bg: #fff; --text: #2a1a4a; --text2: #6a5a8a; --text3: #aa9ac8;
+  --border: #d0c0f0; --accent: #8833ff; --accent2: #ff33aa;
+  --greeting-bg: linear-gradient(135deg, #8833ff, #ff33aa); --greeting-text: #fff;
+  --chat-jarvis-bg: #faf5ff;
+  --shadow: 0 0 20px rgba(136,51,255,0.15);
+  --radius: 8px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
 }
 
 [data-theme="glass"] {
