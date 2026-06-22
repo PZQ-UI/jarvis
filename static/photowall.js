@@ -68,12 +68,18 @@
   ];
 
   var SCENERY = [
-    { title: '云南·洱海', desc: '苍山洱海，风花雪月', gradient: 'linear-gradient(180deg, #87ceeb 0%, #b0e0f0 40%, #4682b4 60%, #2c5f8a 80%, #1a3a5c 100%)' },
-    { title: '西藏·纳木错', desc: '天湖圣境，心灵之旅', gradient: 'linear-gradient(180deg, #87cefa 0%, #e0f0ff 30%, #4682b4 50%, #1a3a6a 70%, #0a1a3a 100%)' },
-    { title: '桂林·漓江', desc: '山水甲天下', gradient: 'linear-gradient(180deg, #a8d8ea 0%, #c8e8c8 35%, #6aaa6a 55%, #3a6a3a 75%, #1a3a1a 100%)' },
-    { title: '杭州·西湖', desc: '淡妆浓抹总相宜', gradient: 'linear-gradient(180deg, #f0c8a0 0%, #fce8d8 25%, #a8d8ea 50%, #6aaa8a 70%, #3a5a4a 100%)' },
-    { title: '四川·九寨沟', desc: '人间仙境，童话世界', gradient: 'linear-gradient(180deg, #87ceeb 0%, #c8f0e0 30%, #40a0c0 50%, #2060a0 70%, #103060 100%)' },
-    { title: '新疆·喀纳斯', desc: '神的自留地', gradient: 'linear-gradient(180deg, #90c8e0 0%, #d8f0e8 30%, #60a0c0 50%, #306080 70%, #1a3a50 100%)' },
+    { title: '云南·洱海', desc: '苍山洱海，风花雪月', gradient: 'linear-gradient(180deg, #87ceeb 0%, #b0e0f0 40%, #4682b4 60%, #2c5f8a 80%, #1a3a5c 100%)', link: 'https://www.bing.com/search?q=洱海旅游攻略' },
+    { title: '西藏·纳木错', desc: '天湖圣境，心灵之旅', gradient: 'linear-gradient(180deg, #87cefa 0%, #e0f0ff 30%, #4682b4 50%, #1a3a6a 70%, #0a1a3a 100%)', link: 'https://www.bing.com/search?q=纳木错旅游攻略' },
+    { title: '桂林·漓江', desc: '山水甲天下', gradient: 'linear-gradient(180deg, #a8d8ea 0%, #c8e8c8 35%, #6aaa6a 55%, #3a6a3a 75%, #1a3a1a 100%)', link: 'https://www.bing.com/search?q=漓江旅游攻略' },
+    { title: '杭州·西湖', desc: '淡妆浓抹总相宜', gradient: 'linear-gradient(180deg, #f0c8a0 0%, #fce8d8 25%, #a8d8ea 50%, #6aaa8a 70%, #3a5a4a 100%)', link: 'https://www.bing.com/search?q=西湖旅游攻略' },
+    { title: '四川·九寨沟', desc: '人间仙境，童话世界', gradient: 'linear-gradient(180deg, #87ceeb 0%, #c8f0e0 30%, #40a0c0 50%, #2060a0 70%, #103060 100%)', link: 'https://www.bing.com/search?q=九寨沟旅游攻略' },
+    { title: '新疆·喀纳斯', desc: '神的自留地', gradient: 'linear-gradient(180deg, #90c8e0 0%, #d8f0e8 30%, #60a0c0 50%, #306080 70%, #1a3a50 100%)', link: 'https://www.bing.com/search?q=喀纳斯旅游攻略' },
+    { title: '三亚·天涯海角', desc: '碧海蓝天，椰风海韵', gradient: 'linear-gradient(180deg, #87ceeb 0%, #ffe0a0 30%, #40b0d0 55%, #2060a0 80%, #103050 100%)', link: 'https://www.bing.com/search?q=三亚旅游攻略' },
+    { title: '西安·兵马俑', desc: '千年帝都，地下军团', gradient: 'linear-gradient(180deg, #d4a060 0%, #e8c8a0 35%, #a08050 60%, #604020 85%, #3a2010 100%)', link: 'https://www.bing.com/search?q=兵马俑旅游攻略' },
+    { title: '张家界·天门山', desc: '悬浮山原型，云雾仙境', gradient: 'linear-gradient(180deg, #c8e0e8 0%, #a0d0c0 30%, #60a080 50%, #306040 75%, #1a3020 100%)', link: 'https://www.bing.com/search?q=张家界天门山旅游攻略' },
+    { title: '黄山·云海日出', desc: '五岳归来不看山，黄山归来不看岳', gradient: 'linear-gradient(180deg, #f0c080 0%, #e8d0b0 25%, #a0c0a0 50%, #508050 75%, #1a3a1a 100%)', link: 'https://www.bing.com/search?q=黄山旅游攻略' },
+    { title: '敦煌·莫高窟', desc: '大漠孤烟，千年壁画', gradient: 'linear-gradient(180deg, #e8c080 0%, #f0d8a0 30%, #c0a060 50%, #806030 75%, #4a2010 100%)', link: 'https://www.bing.com/search?q=莫高窟旅游攻略' },
+    { title: '厦门·鼓浪屿', desc: '海上花园，钢琴之岛', gradient: 'linear-gradient(180deg, #87ceeb 0%, #e0f0f0 25%, #60b0c0 50%, #3070a0 75%, #103050 100%)', link: 'https://www.bing.com/search?q=鼓浪屿旅游攻略' },
   ];
 
   function build() {
@@ -109,10 +115,10 @@
         '<div class="pw-desc" id="pw-pick-desc">点击了解详情</div>' +
       '</div>' +
 
-      // Card 4: Travel
-      '<div class="pw-card pw-tilt4">' +
-        '<div class="pw-img" style="background:' + (s2.gradient || '#ccc') + ';position:relative;overflow:hidden;">' +
-          '<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.4);color:#fff;font-size:11px;padding:3px 6px;text-align:center;">' + s2.title + '</div>' +
+      // Card 4: Travel (clickable)
+      '<div class="pw-card pw-tilt4" id="pw-travel">' +
+        '<div class="pw-img" style="background:' + (s2.gradient || '#ccc') + ';position:relative;overflow:hidden;cursor:pointer;">' +
+          '<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.45);color:#fff;font-size:11px;padding:3px 6px;text-align:center;">' + s2.title + '</div>' +
         '</div>' +
         '<div class="pw-desc" style="text-align:center;">' + s2.desc + '</div>' +
       '</div>';
@@ -143,6 +149,14 @@
       pCard.style.cursor = 'pointer';
       pCard.title = '点击查看详情';
       pCard.onclick = function(e) { e.stopPropagation(); window.open(pick.link, '_blank'); };
+    }
+
+    // Travel card click
+    var tCard = el.querySelector('#pw-travel');
+    if (tCard && s2.link) {
+      tCard.style.cursor = 'pointer';
+      tCard.title = '点击查看旅游攻略';
+      tCard.onclick = function(e) { e.stopPropagation(); window.open(s2.link, '_blank'); };
     }
   }
 
