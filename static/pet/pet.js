@@ -585,21 +585,32 @@ function rpsGame() {
     if (result===1) score[0]++; else if (result===2) score[1]++;
     return { pc: pc, msg: msg };
   }
-  var content = '<div style="margin-bottom:8px;">你: <b id="rps-score">0</b> | 喵: <b id="rps-pc">0</b></div>' +
+  var content = '<div style="margin-bottom:8px;">三局两胜 — 你: <b id="rps-score">0</b> | 喵: <b id="rps-pc">0</b></div>' +
     '<div id="rps-result" style="font-size:24px;margin:12px 0;min-height:40px;">选一个 👇</div>' +
     '<div id="rps-choices" style="display:flex;gap:12px;justify-content:center;">' +
     choices.map(function(c,i) { return '<button data-i="'+i+'" style="font-size:40px;padding:10px 20px;border:2px solid #e0e0e0;border-radius:12px;cursor:pointer;background:#fff;">'+c+'</button>'; }).join('') +
     '</div>';
-  var g = gameOverlay('✊ 石头剪刀布', content);
+  var g = gameOverlay('✊ 石头剪刀布 · 三局两胜', content);
   var resultEl = g.box.querySelector('#rps-result');
-  g.box.querySelector('#rps-choices').onclick = function(e) {
+  var btns = g.box.querySelector('#rps-choices');
+  btns.onclick = function(e) {
     var btn = e.target.closest('button');
     if (!btn) return;
+    if (score[0] >= 2 || score[1] >= 2) return;
     var i = parseInt(btn.dataset.i);
     var r = play(i);
     resultEl.innerHTML = '你 ' + choices[i] + ' vs ' + choices[r.pc] + ' 喵<br>' + r.msg;
     g.box.querySelector('#rps-score').textContent = score[0];
     g.box.querySelector('#rps-pc').textContent = score[1];
+    if (score[0] >= 2) {
+      resultEl.innerHTML += '<br><b>🎉 你赢了！三局两胜</b>';
+      btns.innerHTML = '<button id="rps-replay" style="padding:8px 16px;background:#667eea;color:#fff;border:none;border-radius:8px;cursor:pointer;">再来一局</button>';
+      g.box.querySelector('#rps-replay').onclick = function() { g.ov.remove(); rpsGame(); };
+    } else if (score[1] >= 2) {
+      resultEl.innerHTML += '<br><b>😼 月薪喵赢了！</b>';
+      btns.innerHTML = '<button id="rps-replay" style="padding:8px 16px;background:#667eea;color:#fff;border:none;border-radius:8px;cursor:pointer;">再来一局</button>';
+      g.box.querySelector('#rps-replay').onclick = function() { g.ov.remove(); rpsGame(); };
+    }
   };
 }
 
