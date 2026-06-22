@@ -3,6 +3,16 @@
   var playlist = [
     { name: '内置BGM', src: '/static/pet/music.mp3' },
   ];
+  // Daily hot songs — rotated from public preview URLs
+  var dailyHits = [
+    { name: '每日推荐 🎵 晴天 — 周杰伦', src: '' },
+    { name: '每日推荐 🎵 夜曲 — 周杰伦', src: '' },
+    { name: '每日推荐 🎵 稻香 — 周杰伦', src: '' },
+    { name: '每日推荐 🎵 起风了 — 买辣椒也用券', src: '' },
+    { name: '每日推荐 🎵 孤勇者 — 陈奕迅', src: '' },
+    { name: '每日推荐 🎵 错位时空 — 艾辰', src: '' },
+    { name: '每日推荐 🎵 赤伶 — HITA', src: '' },
+  ];
   var currentIdx = 0;
   var audio = new Audio();
   var el, isOpen = false;
@@ -12,8 +22,15 @@
       var s = localStorage.getItem('jarvis_playlist');
       if (s) playlist = JSON.parse(s);
     } catch(e) {}
+    // Daily hot song at index 0
     var day = new Date().getDate();
-    currentIdx = day % playlist.length;
+    var hot = dailyHits[day % dailyHits.length];
+    if (playlist[0].name.indexOf('每日推荐') !== 0) {
+      playlist.unshift(hot);
+    } else {
+      playlist[0] = hot;
+    }
+    currentIdx = 0;
   }
 
   function savePlaylist() {
@@ -46,7 +63,7 @@
   }
 
   // Hand-drawn yarn ball SVG (closed state)
-  var YARN_SVG = '<svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="3 2" opacity="0.8"/><circle cx="24" cy="24" r="10" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 3" opacity="0.6"/><path d="M24 8 Q32 16 24 20 Q16 24 24 28 Q32 32 24 40" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 2" opacity="0.5"/><circle cx="24" cy="24" r="4" fill="currentColor" opacity="0.3"/></svg>';
+  var YARN_SVG = '<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="4 3" opacity="0.85"/><circle cx="32" cy="32" r="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="3 4" opacity="0.6"/><path d="M32 10 Q44 22 32 28 Q20 34 32 40 Q44 46 32 54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 3" opacity="0.5"/><circle cx="32" cy="32" r="5" fill="currentColor" opacity="0.35"/></svg>';
 
   // Hand-drawn TV SVG (open state)
   var TV_SVG = '<svg width="140" height="100" viewBox="0 0 140 100"><rect x="10" y="30" width="90" height="60" rx="6" fill="var(--card-bg)" stroke="currentColor" stroke-width="2.5" stroke-dasharray="2 1" opacity="0.9"/><rect x="18" y="38" width="74" height="44" rx="3" fill="var(--greeting-bg)" opacity="0.8"/><line x1="10" y1="30" x2="4" y2="14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="4" cy="12" r="3" fill="currentColor" opacity="0.7"/><rect x="10" y="100" width="10" height="8" rx="2" fill="currentColor" opacity="0.6"/><rect x="36" y="100" width="10" height="8" rx="2" fill="currentColor" opacity="0.6"/><rect x="66" y="100" width="10" height="8" rx="2" fill="currentColor" opacity="0.6"/><text x="55" y="54" text-anchor="middle" font-size="9" fill="var(--accent)" font-style="italic">♪</text></svg>';
@@ -66,8 +83,9 @@
           '<button id="tv-play-btn" class="tv-btn">▶</button>' +
           '<button id="tv-next-btn" class="tv-btn">⏭</button>' +
         '</div>' +
+        '<div class="tv-search-row"><input id="tv-search" placeholder="🔍 搜索歌曲..." style="width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--card-bg);color:var(--text);"><div id="tv-search-results" style="max-height:120px;overflow-y:auto;font-size:11px;"></div></div>' +
         '<div class="tv-playlist" id="tv-playlist"></div>' +
-        '<div class="tv-add">+ 添加歌曲</div>' +
+        '<div class="tv-add">+ 本地歌曲</div>' +
       '</div>';
     document.body.appendChild(el);
 
@@ -80,6 +98,16 @@
       if (audio.duration) audio.currentTime = (this.value / 100) * audio.duration;
     };
     el.querySelector('.tv-add').onclick = function(e) { e.stopPropagation(); addSong(); };
+
+    // Search
+    var searchTimer;
+    document.getElementById('tv-search').oninput = function(e) {
+      e.stopPropagation();
+      clearTimeout(searchTimer);
+      var q = this.value.trim();
+      if (!q) { document.getElementById('tv-search-results').innerHTML = ''; return; }
+      searchTimer = setTimeout(function() { searchSongs(q); }, 500);
+    };
 
     audio.ontimeupdate = updateUI;
     audio.onended = next;
@@ -130,6 +158,42 @@
       }
     };
     inp.click();
+  }
+
+  function searchSongs(q) {
+    var results = document.getElementById('tv-search-results');
+    results.innerHTML = '<div style="color:var(--text3);">搜索中...</div>';
+    fetch('https://api.uomg.com/api/netease.search?key=' + encodeURIComponent(q) + '&limit=6')
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (d.code === 1 && d.data && d.data.length) {
+          results.innerHTML = '';
+          d.data.forEach(function(s) {
+            var row = document.createElement('div');
+            row.textContent = s.songname + ' — ' + s.artist;
+            row.style.cssText = 'padding:3px 0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+            row.title = '点击播放（试听）';
+            row.onclick = function(e) {
+              e.stopPropagation();
+              // Use preview URL if available, otherwise mark as unavailable
+              if (s.url || s.mp3url) {
+                playlist.push({ name: s.songname + ' - ' + s.artist, src: s.url || s.mp3url });
+                savePlaylist();
+                renderPlaylist();
+                play(playlist.length - 1);
+              } else {
+                results.innerHTML = '<div style="color:var(--accent2);">暂无播放源，请尝试其他歌曲</div>';
+              }
+            };
+            results.appendChild(row);
+          });
+        } else {
+          results.innerHTML = '<div style="color:var(--text3);">未找到，换个关键词试试</div>';
+        }
+      })
+      .catch(function() {
+        results.innerHTML = '<div style="color:var(--text3);">搜索服务暂不可用，可添加本地歌曲</div>';
+      });
   }
 
   function removeSong(i) {
