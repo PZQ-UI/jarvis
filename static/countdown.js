@@ -79,13 +79,12 @@
       }
 
       var row = document.createElement('div');
-      row.style.cssText = 'font-size:13px;padding:2px 0;color:#666;cursor:pointer;';
-      row.title = '点击预览满屏祝福';
+      row.style.cssText = 'font-size:13px;padding:2px 0;color:#666;';
       row.textContent = item.emoji + ' ' + item.name + ' · ' + label;
-      row.onclick = function() { triggerCelebration({ name: item.name, emoji: item.emoji }); };
       if (item.type === 'custom') {
-        row.title = '点击预览 | 双击编辑 | 右键删除';
-        row.ondblclick = function() { editCustom(i); };
+        row.style.cssText += 'cursor:pointer;';
+        row.title = '点击编辑 | 右键删除';
+        row.onclick = function() { editCustom(i); };
         row.oncontextmenu = function(e) { e.preventDefault(); deleteCustom(i); };
       }
       listEl.appendChild(row);
