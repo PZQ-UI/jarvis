@@ -66,8 +66,14 @@
 
     document.body.appendChild(menu);
     var r = btn.getBoundingClientRect();
-    menu.style.left = Math.min(r.left, window.innerWidth - 140) + 'px';
-    menu.style.top = (r.bottom + 4) + 'px';
+    var ml = Math.min(r.left, window.innerWidth - 140);
+    var mt = r.top - 4;
+    // Check if menu goes below screen — flip upward
+    if (r.bottom + 180 > window.innerHeight) {
+      mt = r.top - 180;
+    }
+    menu.style.left = ml + 'px';
+    menu.style.top = mt + 'px';
 
     document.addEventListener('click', function h() { menu.remove(); document.removeEventListener('click', h); });
   }
