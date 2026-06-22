@@ -1,12 +1,12 @@
 // JARVIS — Photo Wall
 (function() {
   var SCENERY = [
-    { title: '云南·洱海', desc: '苍山洱海，风花雪月', img: 'https://images.unsplash.com/photo-1528164344705-47542687000d?w=300&h=200&fit=crop' },
-    { title: '西藏·纳木错', desc: '天湖圣境，心灵之旅', img: 'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=300&h=200&fit=crop' },
-    { title: '桂林·漓江', desc: '山水甲天下', img: 'https://images.unsplash.com/photo-1529921879218-f99546d15b4a?w=300&h=200&fit=crop' },
-    { title: '杭州·西湖', desc: '淡妆浓抹总相宜', img: 'https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?w=300&h=200&fit=crop' },
-    { title: '四川·九寨沟', desc: '人间仙境，童话世界', img: 'https://images.unsplash.com/photo-1513415756790-2ac1db1297d0?w=300&h=200&fit=crop' },
-    { title: '新疆·喀纳斯', desc: '神的自留地', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=300&h=200&fit=crop' },
+    { title: '云南·洱海', desc: '苍山洱海，风花雪月', img: 'https://picsum.photos/seed/erhai/400/300' },
+    { title: '西藏·纳木错', desc: '天湖圣境，心灵之旅', img: 'https://picsum.photos/seed/namtso/400/300' },
+    { title: '桂林·漓江', desc: '山水甲天下', img: 'https://picsum.photos/seed/lijiang/400/300' },
+    { title: '杭州·西湖', desc: '淡妆浓抹总相宜', img: 'https://picsum.photos/seed/westlake/400/300' },
+    { title: '四川·九寨沟', desc: '人间仙境，童话世界', img: 'https://picsum.photos/seed/jiuzhai/400/300' },
+    { title: '新疆·喀纳斯', desc: '神的自留地', img: 'https://picsum.photos/seed/kanas/400/300' },
   ];
 
   function build() {
@@ -23,7 +23,7 @@
 
       // Card 1: Today's Picks
       '<div class="pw-card pw-tilt1" onclick="window.open(\'https://tophub.today\',\'_blank\')" title="点击查看今日热榜">' +
-        '<div class="pw-img pw-img-cover" style="background:url(https://images.unsplash.com/photo-1504711434969-e33886168d6c?w=400&h=300&fit=crop) center/cover;"></div>' +
+        '<div class="pw-img pw-img-cover" style="background:url(https://picsum.photos/seed/newsdesk/400/300) center/cover;"></div>' +
         '<div class="pw-title">今日必看</div>' +
         '<div class="pw-desc">文章 · 热榜 · 精选</div>' +
       '</div>' +
