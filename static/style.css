@@ -75,34 +75,29 @@
 
 /* === Theme Backgrounds === */
 
-/* Day: subtle dots */
-[data-theme="day"] body, [data-theme="auto"] body:not([data-theme]) {
-  background-image: radial-gradient(circle, rgba(0,0,0,0.04) 1px, transparent 1px);
-  background-size: 24px 24px;
+/* Day: hand-drawn sun & clouds */
+[data-theme="day"] body {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27200%27 height=%27200%27%3E%3Ccircle cx=%2740%27 cy=%2740%27 r=%2716%27 fill=%27none%27 stroke=%27%23f0c060%27 stroke-width=%272%27 opacity=%270.5%27/%3E%3Cline x1=%2710%27 y1=%2740%27 x2=%2770%27 y2=%2740%27 stroke=%27%23f0c060%27 stroke-width=%271.5%27 opacity=%270.3%27/%3E%3Cline x1=%2740%27 y1=%2710%27 x2=%2740%27 y2=%2770%27 stroke=%27%23f0c060%27 stroke-width=%271.5%27 opacity=%270.3%27/%3E%3Cline x1=%2720%27 y1=%2720%27 x2=%2760%27 y2=%2760%27 stroke=%27%23f0c060%27 stroke-width=%271.2%27 opacity=%270.2%27/%3E%3Cline x1=%2760%27 y1=%2720%27 x2=%2720%27 y2=%2760%27 stroke=%27%23f0c060%27 stroke-width=%271.2%27 opacity=%270.2%27/%3E%3Cpath d=%27M160 60 Q170 40 185 50 Q195 45 190 60 Q200 70 185 75 Q180 85 165 75 Q155 80 160 60Z%27 fill=%27none%27 stroke=%27%23c0d0e0%27 stroke-width=%272%27 opacity=%270.4%27/%3E%3Cpath d=%27M80 150 Q95 130 110 140 Q125 130 130 150 Q140 155 125 165 Q115 170 95 160 Q80 165 80 150Z%27 fill=%27none%27 stroke=%27%23c0d0e0%27 stroke-width=%272%27 opacity=%270.3%27/%3E%3C/svg%3E");
+  background-size: 200px 200px;
 }
 
-/* Night: diagonal stripes */
+/* Night: hand-drawn stars & moon */
 [data-theme="night"] body {
-  background-image: repeating-linear-gradient(45deg, transparent, transparent 30px, rgba(255,255,255,0.015) 30px, rgba(255,255,255,0.015) 31px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Cpath d=%27M40 30 Q50 15 60 30 Q75 20 70 35 Q85 45 70 55 Q60 70 40 50 Q25 40 40 30Z%27 fill=%27none%27 stroke=%27%23ffdd88%27 stroke-width=%272%27 opacity=%270.5%27/%3E%3Ctext x=%2780%27 y=%2750%27 font-size=%2720%27 opacity=%270.3%27%3E%E2%9C%A6%3C/text%3E%3Ctext x=%27120%27 y=%2780%27 font-size=%2714%27 opacity=%270.25%27%3E%E2%98%85%3C/text%3E%3Ctext x=%2730%27 y=%27100%27 font-size=%2712%27 opacity=%270.2%27%3E%E2%8B%86%3C/text%3E%3Ctext x=%27100%27 y=%27130%27 font-size=%2716%27 opacity=%270.25%27%3E%E2%9C%B7%3C/text%3E%3Ctext x=%2760%27 y=%27140%27 font-size=%2713%27 opacity=%270.2%27%3E%E2%97%86%3C/text%3E%3C/svg%3E");
+  background-size: 160px 160px;
 }
 
-/* Cute: heart pattern */
+/* Cute: hand-drawn hearts */
 [data-theme="cute"] body {
-  background-image:
-    radial-gradient(circle at 20% 50%, rgba(255,182,193,0.15) 0%, transparent 50%),
-    radial-gradient(circle at 80% 50%, rgba(255,192,203,0.15) 0%, transparent 50%);
-  background-size: 100% 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Cpath d=%27M60 40 Q55 25 42 28 Q28 25 28 40 Q28 58 60 75 Q92 58 92 40 Q92 25 78 28 Q65 25 60 40Z%27 fill=%27none%27 stroke=%27%23f0a0b0%27 stroke-width=%272.5%27 opacity=%270.4%27/%3E%3Cpath d=%27M20 90 Q18 80 12 82 Q5 80 5 90 Q5 100 20 110 Q35 100 35 90 Q35 80 28 82 Q22 80 20 90Z%27 fill=%27none%27 stroke=%27%23f0b0c0%27 stroke-width=%272%27 opacity=%270.3%27/%3E%3Cpath d=%27M100 20 Q98 10 92 12 Q85 10 85 20 Q85 30 100 40 Q115 30 115 20 Q115 10 108 12 Q102 10 100 20Z%27 fill=%27none%27 stroke=%27%23f0c0d0%27 stroke-width=%272%27 opacity=%270.25%27/%3E%3C/svg%3E");
+  background-size: 120px 120px;
 }
 
-/* Forest: leaf-like hexagons */
+/* Forest: hand-drawn leaves */
 [data-theme="forest"] body {
-  background-image:
-    linear-gradient(rgba(90,138,74,0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(90,138,74,0.05) 1px, transparent 1px);
-  background-size: 32px 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cpath d=%27M40 30 Q55 15 65 30 Q80 50 60 70 Q40 55 40 30Z%27 fill=%27none%27 stroke=%27%2388b878%27 stroke-width=%272.5%27 opacity=%270.4%27/%3E%3Cline x1=%2740%27 y1=%2730%27 x2=%2740%27 y2=%2780%27 stroke=%27%2388b878%27 stroke-width=%272%27 opacity=%270.3%27/%3E%3Cpath d=%27M120 50 Q135 35 145 50 Q160 70 140 90 Q120 75 120 50Z%27 fill=%27none%27 stroke=%27%2378a868%27 stroke-width=%272.5%27 opacity=%270.35%27/%3E%3Cline x1=%27120%27 y1=%2750%27 x2=%27120%27 y2=%27100%27 stroke=%27%2378a868%27 stroke-width=%272%27 opacity=%270.25%27/%3E%3Ccircle cx=%2790%27 cy=%27100%27 r=%273%27 fill=%27%2399cc99%27 opacity=%270.3%27/%3E%3Ccircle cx=%27150%27 cy=%2740%27 r=%272.5%27 fill=%27%2399cc99%27 opacity=%270.25%27/%3E%3C/svg%3E");
+  background-size: 180px 180px;
 }
-
-/* Glass: already has gradient in theme definition above */
 
 /* === Reset & Base === */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
