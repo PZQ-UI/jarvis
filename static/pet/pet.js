@@ -334,6 +334,10 @@ function showMenu(mx, my) {
     ['🎵 自定义跳舞BGM', pickBGM],
     ['🔄 恢复内置BGM', function() { bgmName='music.mp3'; audio.src=PATH+'music.mp3'; saveSettings(); }],
     ['---'],
+    ['🎮 猜数字', guessNumber],
+    ['✊ 石头剪刀布', rpsGame],
+    ['🎈 打气球', balloonGame],
+    ['---'],
     ['📏 大小: '+size+'px', changeSize],
     ['🔊 跳舞音量: '+Math.round(volume*100)+'%', changeVolume],
     ['---'],
@@ -523,6 +527,123 @@ function changeSize() {
 function changeVolume() {
   var nv = parseInt(prompt('跳舞音量 (0-100):', Math.round(volume*100)));
   if (nv >= 0 && nv <= 100) { volume = nv/100; audio.volume = volume; saveSettings(); }
+}
+
+// === Mini Games ===
+
+function gameOverlay(title, content, onclose) {
+  var ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;';
+  var box = document.createElement('div');
+  box.style.cssText = 'background:#fff;border-radius:16px;padding:24px;min-width:300px;max-width:400px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,0.3);font-family:var(--font);color:#333;';
+  box.innerHTML = '<div style="font-size:18px;font-weight:700;margin-bottom:16px;">' + title + '</div>' + content;
+  ov.appendChild(box);
+  ov.onclick = function(e) { if (e.target === ov) { ov.remove(); if (onclose) onclose(); } };
+  document.body.appendChild(ov);
+  return { ov: ov, box: box };
+}
+
+// Game 1: 猜数字
+function guessNumber() {
+  hideMenu();
+  var target = Math.floor(Math.random() * 100) + 1;
+  var tries = 0;
+  var content = '<p style="margin-bottom:12px;">我想了一个 1-100 的数字，来猜猜看？</p>' +
+    '<div id="guess-hint" style="color:#888;margin-bottom:8px;">输入数字开始</div>' +
+    '<input id="guess-input" type="number" min="1" max="100" style="width:100%;padding:10px;border:2px solid #e0e0e0;border-radius:8px;font-size:16px;text-align:center;margin-bottom:8px;" autofocus>' +
+    '<button id="guess-btn" style="width:100%;padding:10px;background:#667eea;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer;">猜！</button>' +
+    '<p style="margin-top:8px;font-size:12px;color:#aaa;">已猜 <span id="guess-count">0</span> 次</p>';
+  var g = gameOverlay('🎯 猜数字', content);
+  var input = g.box.querySelector('#guess-input');
+  var btn = g.box.querySelector('#guess-btn');
+  var hint = g.box.querySelector('#guess-hint');
+  var cnt = g.box.querySelector('#guess-count');
+  btn.onclick = function() {
+    var n = parseInt(input.value);
+    if (isNaN(n) || n < 1 || n > 100) { hint.textContent = '请输入 1-100 的数字'; return; }
+    tries++; cnt.textContent = tries;
+    if (n === target) {
+      hint.innerHTML = '🎉 中了！就是 ' + target + '！<br>你用了 ' + tries + ' 次';
+      btn.disabled = true; btn.style.opacity = '0.5';
+    } else if (n < target) { hint.textContent = '太低了，再大一点 📈'; }
+    else { hint.textContent = '太高了，再小一点 📉'; }
+    input.value = ''; input.focus();
+  };
+  input.onkeydown = function(e) { if (e.key === 'Enter') btn.onclick(); };
+}
+
+// Game 2: 石头剪刀布
+function rpsGame() {
+  hideMenu();
+  var choices = ['✊','✋','✌️'];
+  var names = ['石头','布','剪刀'];
+  var score = [0,0];
+  function play(user) {
+    var pc = Math.floor(Math.random()*3);
+    var result = (user-pc+3)%3;
+    var msg = result===0 ? '平局！' : (result===1 ? '你赢了！🎉' : '月薪喵赢了 😼');
+    if (result===1) score[0]++; else if (result===2) score[1]++;
+    return { pc: pc, msg: msg };
+  }
+  var content = '<div style="margin-bottom:8px;">你: <b id="rps-score">0</b> | 喵: <b id="rps-pc">0</b></div>' +
+    '<div id="rps-result" style="font-size:24px;margin:12px 0;min-height:40px;">选一个 👇</div>' +
+    '<div id="rps-choices" style="display:flex;gap:12px;justify-content:center;">' +
+    choices.map(function(c,i) { return '<button data-i="'+i+'" style="font-size:40px;padding:10px 20px;border:2px solid #e0e0e0;border-radius:12px;cursor:pointer;background:#fff;">'+c+'</button>'; }).join('') +
+    '</div>';
+  var g = gameOverlay('✊ 石头剪刀布', content);
+  var resultEl = g.box.querySelector('#rps-result');
+  g.box.querySelector('#rps-choices').onclick = function(e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    var i = parseInt(btn.dataset.i);
+    var r = play(i);
+    resultEl.innerHTML = '你 ' + choices[i] + ' vs ' + choices[r.pc] + ' 喵<br>' + r.msg;
+    g.box.querySelector('#rps-score').textContent = score[0];
+    g.box.querySelector('#rps-pc').textContent = score[1];
+  };
+}
+
+// Game 3: 打气球
+function balloonGame() {
+  hideMenu();
+  var score = 0;
+  var ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:rgba(135,206,235,0.6);';
+  var scoreEl = document.createElement('div');
+  scoreEl.style.cssText = 'position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:24px;font-weight:800;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,0.3);';
+  scoreEl.textContent = '🎈 ' + score;
+  ov.appendChild(scoreEl);
+  var closeBtn = document.createElement('div');
+  closeBtn.textContent = '✕';
+  closeBtn.style.cssText = 'position:absolute;top:12px;right:20px;font-size:24px;color:#fff;cursor:pointer;';
+  closeBtn.onclick = function() { ov.remove(); };
+  ov.appendChild(closeBtn);
+
+  function spawn() {
+    var b = document.createElement('div');
+    b.textContent = ['🎈','🎈','🎈','🎈','💥'][Math.floor(Math.random()*5)];
+    b.style.cssText = 'position:absolute;font-size:'+(30+Math.random()*40)+'px;cursor:pointer;' +
+      'left:'+(10+Math.random()*80)+'%;bottom:-60px;' +
+      'animation:balloon-up '+(2+Math.random()*3)+'s linear forwards;';
+    b.onclick = function() {
+      score++;
+      scoreEl.textContent = '🎈 ' + score;
+      b.textContent = '💥';
+      b.style.animation = 'none';
+      b.style.fontSize = '50px';
+      setTimeout(function() { b.remove(); }, 200);
+    };
+    ov.appendChild(b);
+    setTimeout(function() { b.remove(); }, 5000);
+  }
+  var spawner = setInterval(spawn, 600);
+  // CSS
+  var s = document.createElement('style');
+  s.textContent = '@keyframes balloon-up{from{bottom:-60px;opacity:1}to{bottom:110%;opacity:0.3}}';
+  document.head.appendChild(s);
+  document.body.appendChild(ov);
+  ov.oncontextmenu = function(e) { e.preventDefault(); ov.remove(); clearInterval(spawner); };
+  setTimeout(function() { clearInterval(spawner); }, 30000);
 }
 
 function saveSettings() {
