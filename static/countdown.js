@@ -173,7 +173,7 @@
     if (!weather) { setTimeout(init, 300); return; }
     el = document.createElement('div');
     el.id = 'countdown-widget';
-    el.innerHTML = '<div style="font-size:16px;font-weight:700;color:#444;margin-bottom:8px;">📅 倒计时 & 纪念日</div>';
+    el.innerHTML = '<div style="font-size:18px;font-weight:800;color:#333;margin-bottom:10px;">📅 倒计时 & 纪念日</div>';
     listEl = document.createElement('div');
     el.appendChild(listEl);
     weather.parentNode.insertBefore(el, weather.nextSibling);
