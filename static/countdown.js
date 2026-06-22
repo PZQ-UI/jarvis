@@ -1,101 +1,152 @@
 // JARVIS — Countdown / Memorial Days
 (function() {
   var el, listEl;
-  var defaults = [
+
+  var holidays = [
+    { name: '国庆节', date: '2026-10-01', emoji: '🇨🇳' },
+    { name: '中秋节', date: '2026-10-06', emoji: '🥮' },
+    { name: '重阳节', date: '2026-10-29', emoji: '🍂' },
     { name: '元旦', date: '2027-01-01', emoji: '🎉' },
     { name: '春节', date: '2027-01-29', emoji: '🧧' },
+    { name: '元宵节', date: '2027-02-12', emoji: '🏮' },
+    { name: '清明节', date: '2027-04-05', emoji: '🌿' },
+    { name: '劳动节', date: '2027-05-01', emoji: '💼' },
+    { name: '端午节', date: '2027-05-30', emoji: '🐲' },
   ];
 
-  function loadDays() {
+  // Special days (not holidays, shown separately)
+  var birthday = { name: '局外人生日', date: '2026-11-04', emoji: '🎂' };
+
+  function loadCustom() {
     try {
       var s = localStorage.getItem('jarvis_countdowns');
       if (s) return JSON.parse(s);
     } catch(e) {}
-    return defaults.slice();
+    return [];
   }
 
-  function saveDays(days) {
+  function saveCustom(days) {
     try { localStorage.setItem('jarvis_countdowns', JSON.stringify(days)); } catch(e) {}
   }
 
   function daysUntil(dateStr) {
     var now = new Date(); now.setHours(0,0,0,0);
-    var target = new Date(dateStr); target.setHours(0,0,0,0);
+    var target = new Date(dateStr + 'T00:00:00');
     return Math.ceil((target - now) / 86400000);
   }
 
-  function render() {
-    var days = loadDays();
-    listEl.innerHTML = '';
-    var count = 0;
-    days.forEach(function(d, i) {
-      var diff = daysUntil(d.date);
-      var label;
-      if (diff < 0) {
-        label = '已过 ' + Math.abs(diff) + ' 天';
-      } else if (diff === 0) {
-        label = '🎊 就是今天！🎊';
-        triggerCelebration(d);
-      } else if (diff <= 3) {
-        label = '⚠️ 只剩 ' + diff + ' 天';
-      } else {
-        label = '还有 ' + diff + ' 天';
-      }
-      if (count < 3) {
-        var row = document.createElement('div');
-        row.style.cssText = 'font-size:13px;padding:2px 0;color:#666;cursor:pointer;';
-        row.title = '点击编辑 | 右键删除';
-        row.textContent = (d.emoji||'📅') + ' ' + d.name + ' · ' + label;
-        row.onclick = function() { editDay(i); };
-        row.oncontextmenu = function(e) { e.preventDefault(); deleteDay(i); };
-        listEl.appendChild(row);
-        count++;
-      }
+  function buildList() {
+    var all = [];
+    var custom = loadCustom();
+
+    // Add upcoming holidays
+    holidays.forEach(function(h) {
+      var d = daysUntil(h.date);
+      if (d >= 0) all.push({ name: h.name, date: h.date, diff: d, emoji: h.emoji, type: 'holiday' });
     });
+
+    // Add birthday if upcoming
+    var bdiff = daysUntil(birthday.date);
+    if (bdiff >= 0 && bdiff <= 30) {
+      all.push({ name: birthday.name, date: birthday.date, diff: bdiff, emoji: birthday.emoji, type: 'birthday' });
+    }
+
+    // Add custom
+    custom.forEach(function(c) {
+      var d = daysUntil(c.date);
+      if (d >= 0) all.push({ name: c.name, date: c.date, diff: d, emoji: c.emoji||'📅', type: 'custom' });
+    });
+
+    // Sort by days remaining
+    all.sort(function(a, b) { return a.diff - b.diff; });
+
+    return all.slice(0, 2);
+  }
+
+  function render() {
+    listEl.innerHTML = '';
+    var items = buildList();
+
+    items.forEach(function(item, i) {
+      var label;
+      if (item.diff === 0) {
+        label = '🎊 就是今天！';
+        if (item.type === 'birthday') triggerCelebration(item);
+      } else if (item.diff <= 3) {
+        label = '⚠️ 只剩 ' + item.diff + ' 天';
+      } else {
+        label = '还有 ' + item.diff + ' 天';
+      }
+
+      var row = document.createElement('div');
+      row.style.cssText = 'font-size:13px;padding:2px 0;color:#666;';
+      row.textContent = item.emoji + ' ' + item.name + ' · ' + label;
+      if (item.type === 'custom') {
+        row.style.cursor = 'pointer';
+        row.title = '点击编辑 | 右键删除';
+        row.onclick = function() { editCustom(i); };
+        row.oncontextmenu = function(e) { e.preventDefault(); deleteCustom(i); };
+      }
+      listEl.appendChild(row);
+    });
+
+    // If birthday is close but not in top 2, still show it
+    var bdiff2 = daysUntil(birthday.date);
+    if (bdiff2 >= 0 && bdiff2 <= 3) {
+      var alreadyShown = items.some(function(it) { return it.type === 'birthday'; });
+      if (!alreadyShown) {
+        var brow = document.createElement('div');
+        brow.style.cssText = 'font-size:13px;padding:2px 0;color:#e94560;font-weight:600;';
+        var blabel = bdiff2 === 0 ? '🎊 就是今天！' : '⚠️ 只剩 ' + bdiff2 + ' 天';
+        brow.textContent = birthday.emoji + ' ' + birthday.name + ' · ' + blabel;
+        listEl.appendChild(brow);
+        if (bdiff2 === 0) triggerCelebration(birthday);
+      }
+    }
+
     // Add button
     var addBtn = document.createElement('div');
     addBtn.textContent = '+ 添加纪念日';
     addBtn.style.cssText = 'font-size:12px;color:#aaa;padding:3px 0;cursor:pointer;margin-top:2px;';
-    addBtn.onclick = addDay;
+    addBtn.onclick = addCustom;
     listEl.appendChild(addBtn);
   }
 
-  function addDay() {
+  function addCustom() {
     var name = prompt('纪念日名称：', '');
     if (!name) return;
     var date = prompt('日期 (YYYY-MM-DD)：', new Date().toISOString().slice(0,10));
     if (!date) return;
     var emoji = prompt('图标 (emoji)：', '📅') || '📅';
-    var days = loadDays();
-    days.push({ name: name, date: date, emoji: emoji });
-    saveDays(days);
+    var custom = loadCustom();
+    custom.push({ name: name, date: date, emoji: emoji });
+    saveCustom(custom);
     render();
   }
 
-  function editDay(i) {
-    var days = loadDays();
-    var d = days[i];
+  function editCustom(i) {
+    var custom = loadCustom();
+    var d = custom[i]; if (!d) return;
     var name = prompt('纪念日名称：', d.name);
     if (!name) return;
     var date = prompt('日期 (YYYY-MM-DD)：', d.date);
     if (!date) return;
     var emoji = prompt('图标：', d.emoji||'📅') || '📅';
-    days[i] = { name: name, date: date, emoji: emoji };
-    saveDays(days);
+    custom[i] = { name: name, date: date, emoji: emoji };
+    saveCustom(custom);
     render();
   }
 
-  function deleteDay(i) {
-    var days = loadDays();
-    if (confirm('删除「' + days[i].name + '」？')) {
-      days.splice(i, 1);
-      saveDays(days);
+  function deleteCustom(i) {
+    var custom = loadCustom();
+    if (confirm('删除「' + custom[i].name + '」？')) {
+      custom.splice(i, 1);
+      saveCustom(custom);
       render();
     }
   }
 
   function triggerCelebration(d) {
-    // Full-screen confetti
     for (var i = 0; i < 60; i++) {
       var confetti = document.createElement('div');
       confetti.style.cssText =
@@ -107,29 +158,27 @@
       document.body.appendChild(confetti);
       setTimeout(function() { confetti.remove(); }, 5000);
     }
-    // Big message
     var msg = document.createElement('div');
     msg.style.cssText =
       'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:100000;' +
       'font-size:36px;font-weight:800;color:#e94560;text-align:center;' +
       'animation:confetti-pop 2s ease-out forwards;pointer-events:none;';
-    msg.innerHTML = (d.emoji||'🎉') + ' ' + d.name + '<br><span style="font-size:20px;">就是今天！贾维斯祝你快乐</span>';
+    msg.innerHTML = d.emoji + ' ' + d.name + '<br><span style="font-size:20px;">就是今天！贾维斯祝你快乐</span>';
     document.body.appendChild(msg);
     setTimeout(function() { msg.remove(); }, 3000);
   }
 
   function init() {
     var weather = document.getElementById('weather-widget');
-    if (!weather) { setTimeout(init, 500); return; }
+    if (!weather) { setTimeout(init, 300); return; }
     el = document.createElement('div');
     el.id = 'countdown-widget';
-    el.innerHTML = '<div style="font-size:12px;color:#999;margin-bottom:4px;">📅 纪念日 / 倒计时</div>';
+    el.innerHTML = '<div style="font-size:12px;color:#999;margin-bottom:4px;">📅 倒计时</div>';
     listEl = document.createElement('div');
     el.appendChild(listEl);
     weather.parentNode.insertBefore(el, weather.nextSibling);
     render();
 
-    // CSS for confetti
     var s = document.createElement('style');
     s.textContent = '@keyframes confetti-fall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}@keyframes confetti-pop{0%{transform:translate(-50%,-50%) scale(0);opacity:1}50%{transform:translate(-50%,-50%) scale(1.2);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}';
     document.head.appendChild(s);
