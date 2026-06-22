@@ -1,16 +1,16 @@
 // JARVIS — Photo Wall
 (function() {
   var TIPS = [
-    { title: '白醋除水垢', desc: '水壶加白醋烧开，水垢自动脱落', link: '' },
-    { title: '牙膏擦小白鞋', desc: '牙膏+旧牙刷，小白鞋焕然一新', link: '' },
-    { title: '微波炉清洁', desc: '一碗水+柠檬片加热3分钟，一擦即净', link: '' },
-    { title: '鸡蛋保鲜测试', desc: '放水里：沉底新鲜，浮起别吃', link: '' },
-    { title: '香蕉保鲜', desc: '用保鲜膜包住香蕉根部，多放3天', link: '' },
-    { title: '衣服去油渍', desc: '洗洁精+小苏打，涂抹静置再洗', link: '' },
-    { title: '冰箱除味', desc: '放一卷卫生纸或咖啡渣，吸味神器', link: '' },
-    { title: '毛巾变硬', desc: '白醋+小苏打泡洗，毛巾恢复柔软', link: '' },
-    { title: '手机支架', desc: '墨镜倒过来就是手机支架', link: '' },
-    { title: '切洋葱不流泪', desc: '先放冰箱冻10分钟再切', link: '' },
+    { title: '白醋除水垢', desc: '水壶加白醋烧开，水垢自动脱落', link: 'https://www.baidu.com/s?wd=白醋除水垢小妙招' },
+    { title: '牙膏擦小白鞋', desc: '牙膏+旧牙刷，小白鞋焕然一新', link: 'https://www.baidu.com/s?wd=牙膏清洗小白鞋方法' },
+    { title: '微波炉清洁', desc: '一碗水+柠檬片加热3分钟', link: 'https://www.baidu.com/s?wd=微波炉清洁小妙招' },
+    { title: '鸡蛋保鲜测试', desc: '放水里：沉底新鲜，浮起别吃', link: 'https://www.baidu.com/s?wd=鸡蛋新鲜度测试方法' },
+    { title: '香蕉保鲜', desc: '保鲜膜包香蕉根部，多放3天', link: 'https://www.baidu.com/s?wd=香蕉保鲜方法' },
+    { title: '衣服去油渍', desc: '洗洁精+小苏打，涂抹静置再洗', link: 'https://www.baidu.com/s?wd=衣服去油渍小妙招' },
+    { title: '冰箱除味', desc: '放一卷卫生纸或咖啡渣', link: 'https://www.baidu.com/s?wd=冰箱除味小妙招' },
+    { title: '毛巾变硬', desc: '白醋+小苏打泡洗，毛巾恢复柔软', link: 'https://www.baidu.com/s?wd=毛巾变硬怎么恢复柔软' },
+    { title: '眼镜当手机支架', desc: '墨镜倒过来就是手机支架', link: 'https://www.baidu.com/s?wd=生活小妙招手机支架' },
+    { title: '切洋葱不流泪', desc: '先放冰箱冻10分钟再切', link: 'https://www.baidu.com/s?wd=切洋葱不流泪的方法' },
   ];
 
   var SCENERY = [
