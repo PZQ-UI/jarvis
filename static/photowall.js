@@ -1,12 +1,12 @@
 // JARVIS — Photo Wall
 (function() {
   var SCENERY = [
-    { title: '云南·洱海', desc: '苍山洱海，风花雪月', img: 'https://picsum.photos/seed/erhai/400/300' },
-    { title: '西藏·纳木错', desc: '天湖圣境，心灵之旅', img: 'https://picsum.photos/seed/namtso/400/300' },
-    { title: '桂林·漓江', desc: '山水甲天下', img: 'https://picsum.photos/seed/lijiang/400/300' },
-    { title: '杭州·西湖', desc: '淡妆浓抹总相宜', img: 'https://picsum.photos/seed/westlake/400/300' },
-    { title: '四川·九寨沟', desc: '人间仙境，童话世界', img: 'https://picsum.photos/seed/jiuzhai/400/300' },
-    { title: '新疆·喀纳斯', desc: '神的自留地', img: 'https://picsum.photos/seed/kanas/400/300' },
+    { title: '云南·洱海', desc: '苍山洱海，风花雪月', gradient: 'linear-gradient(180deg, #87ceeb 0%, #b0e0f0 40%, #4682b4 60%, #2c5f8a 80%, #1a3a5c 100%)' },
+    { title: '西藏·纳木错', desc: '天湖圣境，心灵之旅', gradient: 'linear-gradient(180deg, #87cefa 0%, #e0f0ff 30%, #4682b4 50%, #1a3a6a 70%, #0a1a3a 100%)' },
+    { title: '桂林·漓江', desc: '山水甲天下', gradient: 'linear-gradient(180deg, #a8d8ea 0%, #c8e8c8 35%, #6aaa6a 55%, #3a6a3a 75%, #1a3a1a 100%)' },
+    { title: '杭州·西湖', desc: '淡妆浓抹总相宜', gradient: 'linear-gradient(180deg, #f0c8a0 0%, #fce8d8 25%, #a8d8ea 50%, #6aaa8a 70%, #3a5a4a 100%)' },
+    { title: '四川·九寨沟', desc: '人间仙境，童话世界', gradient: 'linear-gradient(180deg, #87ceeb 0%, #c8f0e0 30%, #40a0c0 50%, #2060a0 70%, #103060 100%)' },
+    { title: '新疆·喀纳斯', desc: '神的自留地', gradient: 'linear-gradient(180deg, #90c8e0 0%, #d8f0e8 30%, #60a0c0 50%, #306080 70%, #1a3a50 100%)' },
   ];
 
   function build() {
@@ -23,7 +23,7 @@
 
       // Card 1: Today's Picks
       '<div class="pw-card pw-tilt1" onclick="window.open(\'https://tophub.today\',\'_blank\')" title="点击查看今日热榜">' +
-        '<div class="pw-img pw-img-cover" style="background:url(https://picsum.photos/seed/newsdesk/400/300) center/cover;"></div>' +
+        '<div class="pw-img" style="background:linear-gradient(135deg, #fff5e6 0%, #ffe0b2 50%, #ffcc80 100%);display:flex;align-items:center;justify-content:center;font-size:26px;">📰</div>' +
         '<div class="pw-title">今日必看</div>' +
         '<div class="pw-desc">文章 · 热榜 · 精选</div>' +
       '</div>' +
@@ -49,7 +49,7 @@
 
       // Card 4: Travel
       '<div class="pw-card pw-tilt4">' +
-        '<div class="pw-img" style="background:url(' + (s2.img || '') + ') center/cover;position:relative;overflow:hidden;">' +
+        '<div class="pw-img" style="background:' + (s2.gradient || '#ccc') + ';position:relative;overflow:hidden;">' +
           '<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.4);color:#fff;font-size:11px;padding:3px 6px;text-align:center;">' + s2.title + '</div>' +
         '</div>' +
         '<div class="pw-desc" style="text-align:center;">' + s2.desc + '</div>' +
