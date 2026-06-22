@@ -3,7 +3,7 @@
   --bg: #f0f2f5; --card-bg: #fff; --text: #333; --text2: #666; --text3: #999;
   --border: #e0e0e0; --accent: #667eea; --accent2: #e94560;
   --greeting-bg: #8a7060; --greeting-text: #fff;
-  --chat-jarvis-bg: #c8b8a8;
+  --chat-jarvis-bg: #c8b8a8; --clip: #8b6b4a;
   --shadow: rgba(0,0,0,0.06);
   --radius: 12px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
 }
@@ -12,7 +12,7 @@
   --bg: #1a1a2e; --card-bg: #2a2a3e; --text: #e0e0e0; --text2: #aaa; --text3: #777;
   --border: #3a3a4e; --accent: #8899ff; --accent2: #ff6b81;
   --greeting-bg: #4a4a8a; --greeting-text: #fff;
-  --chat-jarvis-bg: #4a4a6a;
+  --chat-jarvis-bg: #4a4a6a; --clip: #666;
   --shadow: rgba(0,0,0,0.3);
   --radius: 12px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
 }
@@ -21,7 +21,7 @@
   --bg: #fff0f5; --card-bg: #fff; --text: #6b4c6e; --text2: #9b7b9e; --text3: #c9a9cc;
   --border: #f0d0e0; --accent: #f098b0; --accent2: #ff6b9d;
   --greeting-bg: #f8d0de; --greeting-text: #4a2a3e;
-  --chat-jarvis-bg: #fad0dd;
+  --chat-jarvis-bg: #fad0dd; --clip: #f0a0b8;
   --shadow: rgba(240,152,176,0.15);
   --radius: 20px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
 }
@@ -30,7 +30,7 @@
   --bg: #e8f0e0; --card-bg: #f8fcf4; --text: #3a4a2a; --text2: #6a7a5a; --text3: #9aaa8a;
   --border: #c8d8b8; --accent: #5a8a4a; --accent2: #c08040;
   --greeting-bg: #c8d8b8; --greeting-text: #2a3a1a;
-  --chat-jarvis-bg: #c8d8b8;
+  --chat-jarvis-bg: #c8d8b8; --clip: #8a7a5a;
   --shadow: rgba(90,138,74,0.1);
   --radius: 12px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
 }
@@ -39,7 +39,7 @@
   --bg: #1a1a2e; --card-bg: rgba(20,20,50,0.85); --text: #e0d0ff; --text2: #a098c8; --text3: #7068a0;
   --border: rgba(120,100,255,0.3); --accent: #a078ff; --accent2: #ff6090;
   --greeting-bg: linear-gradient(135deg, #4020a0, #a02060); --greeting-text: #fff;
-  --chat-jarvis-bg: rgba(30,25,60,0.7);
+  --chat-jarvis-bg: rgba(30,25,60,0.7); --clip: #a078ff;
   --shadow: 0 0 24px rgba(120,100,255,0.2);
   --radius: 10px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
 }
@@ -55,7 +55,7 @@
   --bg: transparent; --card-bg: rgba(255,255,255,0.25); --text: #222; --text2: #555; --text3: #888;
   --border: rgba(255,255,255,0.4); --accent: rgba(102,126,234,0.9); --accent2: rgba(233,69,96,0.9);
   --greeting-bg: rgba(255,255,255,0.3); --greeting-text: #222;
-  --chat-jarvis-bg: rgba(255,255,255,0.2);
+  --chat-jarvis-bg: rgba(255,255,255,0.2); --clip: rgba(180,160,140,0.6);
   --shadow: 0 8px 32px rgba(0,0,0,0.1);
   --radius: 20px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
 }
@@ -391,8 +391,8 @@ a { color: var(--accent); text-decoration: none; }
 }
 .pw-card::before {
   content:''; position:absolute; top:-5px; left:50%; transform:translateX(-50%);
-  width:22px; height:12px; background:var(--text2);
-  border-radius:3px 3px 0 0; opacity:0.5;
+  width:22px; height:12px; background:var(--clip);
+  border-radius:3px 3px 0 0; opacity:0.8;
 }
 .pw-img {
   width:164px; height:96px; border-radius:1px; display:flex;
