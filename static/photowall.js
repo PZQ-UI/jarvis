@@ -34,6 +34,21 @@
     { title: '蜂蜜不结晶', desc: '常温避光保存，不要放冰箱', link: 'https://www.bing.com/search?q=蜂蜜结晶预防方法' },
   ];
 
+  var WARM_POSTS = [
+    { title: '陌生人撑伞', desc: '雨天没带伞，路边阿姨递来一把，说"年轻人别淋着"', link: '' },
+    { title: '地铁让座', desc: '累了一天坐下，看到老人还是站起来，老人说"你坐，我下站到"', link: '' },
+    { title: '外卖小哥', desc: '暴雨天外卖迟了，小哥浑身湿透一直道歉，我给了五星+打赏', link: '' },
+    { title: '深夜便利店', desc: '凌晨加班回来，店员说"辛苦了，这个面包送你"', link: '' },
+    { title: '邻居送汤', desc: '独居发烧，邻居阿姨敲门送了一碗热鸡汤', link: '' },
+    { title: '图书馆纸条', desc: '考研压力大，桌上有人留纸条"加油，你一定可以"', link: '' },
+    { title: '公交司机', desc: '追公交跑不动了，司机竟然等了十秒还笑了笑', link: '' },
+    { title: '楼下早餐铺', desc: '老板记得我不吃香菜，每次都帮我挑出来', link: '' },
+    { title: '同事的咖啡', desc: '周一早上发现桌上放了杯咖啡，标签写着"周一加油☀️"', link: '' },
+    { title: '门卫大叔', desc: '每次回家大叔都说"回来了啊"，像家人一样温暖', link: '' },
+    { title: '失物招领', desc: '钱包丢了，好心人按身份证地址寄了回来，分文不少', link: '' },
+    { title: '花园奶奶', desc: '楼下奶奶种了好多花，每次路过都摘一朵送我', link: '' },
+  ];
+
   var SCENERY = [
     { title: '云南·洱海', desc: '苍山洱海，风花雪月', gradient: 'linear-gradient(180deg, #87ceeb 0%, #b0e0f0 40%, #4682b4 60%, #2c5f8a 80%, #1a3a5c 100%)' },
     { title: '西藏·纳木错', desc: '天湖圣境，心灵之旅', gradient: 'linear-gradient(180deg, #87cefa 0%, #e0f0ff 30%, #4682b4 50%, #1a3a6a 70%, #0a1a3a 100%)' },
@@ -69,14 +84,11 @@
         '<div class="pw-desc" id="pw-tip-desc">点击学习</div>' +
       '</div>' +
 
-      // Card 3: Community
-      '<div class="pw-card pw-tilt3" id="pw-community">' +
-        '<div class="pw-img" style="background:linear-gradient(135deg,#fbc2eb,#a6c1ee);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;">' +
-          '<span style="font-weight:600;">💬 今日热议</span>' +
-          '<span id="pw-hot-topic" style="font-size:10px;">加载中...</span>' +
-        '</div>' +
-        '<div class="pw-title">暖贴社区</div>' +
-        '<div class="pw-desc">热议 · 达人 · 暖心</div>' +
+      // Card 3: Warm Post
+      '<div class="pw-card pw-tilt3" id="pw-warm">' +
+        '<div class="pw-img pw-img-cover" style="background:url(/static/pet/warm.jpg) center/cover;background-color:#fce4ec;"></div>' +
+        '<div class="pw-title" id="pw-warm-title">暖心故事</div>' +
+        '<div class="pw-desc" id="pw-warm-desc">点击看更多</div>' +
       '</div>' +
 
       // Card 4: Travel
@@ -102,20 +114,18 @@
       tipCard.onclick = function(e) { e.stopPropagation(); window.open(tip.link, '_blank'); };
     }
 
-    // Update hot topic from session
-    updateHotTopic();
-    setInterval(updateHotTopic, 8000);
-  }
-
-  function updateHotTopic() {
-    try {
-      var data = JSON.parse(sessionStorage.getItem('jarvis_fetch_data') || '{}');
-      var social = (data.social && data.social.topics) || [];
-      if (social.length > 0) {
-        var el = document.getElementById('pw-hot-topic');
-        if (el) el.textContent = social[0].title.slice(0, 20);
-      }
-    } catch(e) {}
+    // Warm post
+    var warm = WARM_POSTS[d % WARM_POSTS.length];
+    var wTitle = el.querySelector('#pw-warm-title');
+    var wDesc = el.querySelector('#pw-warm-desc');
+    if (wTitle) wTitle.textContent = warm.title;
+    if (wDesc) wDesc.textContent = warm.desc;
+    var wCard = el.querySelector('#pw-warm');
+    if (wCard) {
+      wCard.style.cursor = 'pointer';
+      wCard.title = '点击查看更多暖心故事';
+      wCard.onclick = function(e) { e.stopPropagation(); window.open('https://www.bing.com/search?q=暖心小故事正能量', '_blank'); };
+    }
   }
 
   if (document.readyState === 'loading') {
