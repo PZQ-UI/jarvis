@@ -49,7 +49,12 @@
     btn.textContent = '💤 预览晚安提醒';
     btn.style.cssText = 'font-size:12px;color:#aaa;padding:3px 0;cursor:pointer;margin-top:4px;';
     btn.onclick = function(e) { e.stopPropagation(); showToast('🌙 夜深了，局外人。', '早点休息，明天贾维斯还在。', 4000); };
+    var btn2 = document.createElement('div');
+    btn2.textContent = '☕ 预览午睡提醒';
+    btn2.style.cssText = 'font-size:12px;color:#aaa;padding:2px 0;cursor:pointer;';
+    btn2.onclick = function(e) { e.stopPropagation(); showToast('☕ 午间小憩提醒', '休息十分钟，下午精神百倍。', 4000); };
     ct.appendChild(btn);
+    ct.appendChild(btn2);
   }
 
   // Check immediately
