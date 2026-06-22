@@ -167,12 +167,14 @@
     }
     var msg = document.createElement('div');
     msg.style.cssText =
-      'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:100000;' +
+      'position:fixed;top:0;left:0;right:0;bottom:0;z-index:100000;' +
+      'display:flex;flex-direction:column;align-items:center;justify-content:center;' +
+      'background:rgba(255,255,255,0.85);backdrop-filter:blur(4px);' +
       'font-family:"PingFang SC","Microsoft YaHei","楷体",KaiTi,serif;' +
-      'font-size:64px;font-weight:900;color:#e94560;text-align:center;' +
-      'text-shadow:0 4px 20px rgba(233,69,96,0.3);' +
-      'animation:confetti-pop 2s ease-out forwards;pointer-events:none;';
-    msg.innerHTML = d.emoji + ' ' + d.name + '<br><span style="font-size:28px;font-weight:600;color:#ff6b81;">就是今天！贾维斯祝你快乐</span>';
+      'font-size:10vw;font-weight:900;color:#e94560;text-align:center;' +
+      'text-shadow:0 8px 30px rgba(233,69,96,0.3);' +
+      'animation:confetti-pop 3s ease-out forwards;pointer-events:none;';
+    msg.innerHTML = '<div>' + d.emoji + '</div><div style="margin-top:10px;">' + d.name + '</div><div style="font-size:4vw;font-weight:600;color:#ff6b81;margin-top:16px;">就是今天！贾维斯祝你快乐</div>';
     document.body.appendChild(msg);
     setTimeout(function() { msg.remove(); }, 3000);
   }
