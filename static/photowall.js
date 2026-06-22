@@ -1,5 +1,16 @@
 // JARVIS — Photo Wall
 (function() {
+  var TIPS = [
+    { title: 'Ctrl+Shift+T', desc: '浏览器恢复关闭标签', link: 'https://support.google.com/chrome/answer/157179' },
+    { title: 'Win+V 剪贴板', desc: 'Windows 剪贴板历史', link: 'https://support.microsoft.com/windows/clipboard-in-windows' },
+    { title: 'Alt+Tab 切换', desc: '快速切换应用窗口', link: '' },
+    { title: 'F2 重命名', desc: '选中文件按F2快速重命名', link: '' },
+    { title: 'Win+Shift+S', desc: 'Windows 框选截图', link: '' },
+    { title: 'Ctrl+Z 撤销', desc: '几乎所有软件通用撤销', link: '' },
+    { title: '中键点击链接', desc: '在新标签页打开链接', link: '' },
+    { title: 'Win+. 表情', desc: 'Windows 表情符号面板', link: '' },
+  ];
+
   var SCENERY = [
     { title: '云南·洱海', desc: '苍山洱海，风花雪月', gradient: 'linear-gradient(180deg, #87ceeb 0%, #b0e0f0 40%, #4682b4 60%, #2c5f8a 80%, #1a3a5c 100%)' },
     { title: '西藏·纳木错', desc: '天湖圣境，心灵之旅', gradient: 'linear-gradient(180deg, #87cefa 0%, #e0f0ff 30%, #4682b4 50%, #1a3a6a 70%, #0a1a3a 100%)' },
@@ -28,13 +39,11 @@
         '<div class="pw-desc">文章 · 热榜 · 精选</div>' +
       '</div>' +
 
-      // Card 2: Daily Habits
-      '<div class="pw-card pw-tilt2" id="pw-habits">' +
-        '<div class="pw-img pw-img-habits" style="background:linear-gradient(135deg,#a1c4fd,#c2e9fb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;">' +
-          '<span>☀️ 早起</span><span>🏃 运动</span><span>📖 阅读</span><span>💧 喝水</span>' +
-        '</div>' +
-        '<div class="pw-title">今日打卡</div>' +
-        '<div class="pw-desc">点击完成打卡</div>' +
+      // Card 2: Daily Tip / Tutorial
+      '<div class="pw-card pw-tilt2" id="pw-tip">' +
+        '<div class="pw-img" style="background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;font-size:32px;">💡</div>' +
+        '<div class="pw-title" id="pw-tip-title">每日小技巧</div>' +
+        '<div class="pw-desc" id="pw-tip-desc">点击学习</div>' +
       '</div>' +
 
       // Card 3: Community
@@ -57,30 +66,22 @@
 
     document.body.appendChild(el);
 
-    // Habit card: click to toggle
-    var habitEl = el.querySelector('#pw-habits');
-    if (habitEl) {
-      habitEl.onclick = function(e) { e.stopPropagation(); toggleHabit(habitEl); };
+    // Tip card
+    var tip = TIPS[d % TIPS.length];
+    var tipTitle = el.querySelector('#pw-tip-title');
+    var tipDesc = el.querySelector('#pw-tip-desc');
+    if (tipTitle) tipTitle.textContent = tip.title;
+    if (tipDesc) tipDesc.textContent = tip.desc;
+    var tipCard = el.querySelector('#pw-tip');
+    if (tipCard && tip.link) {
+      tipCard.style.cursor = 'pointer';
+      tipCard.title = '点击查看详情';
+      tipCard.onclick = function(e) { e.stopPropagation(); window.open(tip.link, '_blank'); };
     }
 
     // Update hot topic from session
     updateHotTopic();
     setInterval(updateHotTopic, 8000);
-  }
-
-  function toggleHabit(el) {
-    var items = el.querySelectorAll('.pw-img-habits span');
-    for (var i = 0; i < items.length; i++) {
-      if (items[i].style.textDecoration === 'line-through') {
-        items[i].style.textDecoration = '';
-        items[i].style.opacity = '1';
-      } else {
-        items[i].style.textDecoration = 'line-through';
-        items[i].style.opacity = '0.5';
-        break;
-      }
-    }
-    el.querySelector('.pw-desc').textContent = '继续加油！';
   }
 
   function updateHotTopic() {
