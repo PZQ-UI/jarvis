@@ -1,5 +1,14 @@
 // JARVIS — Photo Wall
 (function() {
+  // Seeded shuffle: same day every year gets same item, but order varies by year
+  function dailyPick(list) {
+    var now = new Date();
+    var dayOfYear = Math.floor((now - new Date(now.getFullYear(),0,0)) / 86400000);
+    var seed = now.getFullYear() * 31 + dayOfYear * 17;
+    var idx = (seed % list.length + list.length) % list.length;
+    return list[idx];
+  }
+
   var TIPS = [
     { title: '白醋除水垢', desc: '水壶加白醋烧开，水垢自动脱落', link: 'https://www.bing.com/search?q=白醋除水垢小妙招' },
     { title: '牙膏擦小白鞋', desc: '牙膏+旧牙刷，小白鞋焕然一新', link: 'https://www.bing.com/search?q=牙膏清洗小白鞋方法' },
@@ -32,6 +41,24 @@
     { title: '手机进水', desc: '立即关机放大米里24小时', link: 'https://www.bing.com/search?q=手机进水急救方法' },
     { title: '煮饺子不粘', desc: '水里加一点盐，饺子皮不会破', link: 'https://www.bing.com/search?q=煮饺子不粘不破小技巧' },
     { title: '蜂蜜不结晶', desc: '常温避光保存，不要放冰箱', link: 'https://www.bing.com/search?q=蜂蜜结晶预防方法' },
+    { title: '鞋子磨脚', desc: '新鞋磨脚处涂白酒，穿几次就软了', link: 'https://www.bing.com/search?q=新鞋磨脚解决方法' },
+    { title: '厕所异味', desc: '火柴点燃后吹灭放厕所，瞬间除味', link: 'https://www.bing.com/search?q=厕所除异味小妙招' },
+    { title: '绿豆汤煮烂', desc: '绿豆先冷冻一晚再煮，10分钟开花', link: 'https://www.bing.com/search?q=绿豆汤快速煮烂方法' },
+    { title: '镜子防雾', desc: '干肥皂在镜面涂抹后擦净，一周不起雾', link: 'https://www.bing.com/search?q=镜子防雾小妙招' },
+    { title: '快递单隐私', desc: '风油精涂快递单，字迹瞬间消失', link: 'https://www.bing.com/search?q=快递单隐私保护方法' },
+    { title: '牛仔裤固色', desc: '白醋+盐泡第一次洗，久穿不褪色', link: 'https://www.bing.com/search?q=牛仔裤不褪色固色方法' },
+    { title: '花洒堵了', desc: '塑料袋装白醋绑花洒上泡一夜', link: 'https://www.bing.com/search?q=花洒堵塞清洗方法' },
+    { title: '衣服起球', desc: '剃须刀轻轻刮表面，毛球全没了', link: 'https://www.bing.com/search?q=衣服起球去除方法' },
+    { title: '窗户缝清洁', desc: '旧牙刷+白醋刷窗户轨道', link: 'https://www.bing.com/search?q=窗户缝隙清洁妙招' },
+    { title: '大蒜保存', desc: '挂通风处或切碎冷冻，不会发芽', link: 'https://www.bing.com/search?q=大蒜保存不发芽方法' },
+    { title: '辣到手', desc: '牛奶或酸奶洗手，解辣效果最好', link: 'https://www.bing.com/search?q=手辣到了怎么快速解辣' },
+    { title: '锅底烧黑', desc: '小苏打+白醋敷锅底，静置一擦就亮', link: 'https://www.bing.com/search?q=锅底烧黑清洗妙招' },
+    { title: '口香糖粘头发', desc: '涂花生酱揉搓，口香糖自动滑落', link: 'https://www.bing.com/search?q=口香糖粘头发怎么去除' },
+    { title: '毛呢大衣起球', desc: '海绵粗糙面顺着纹理擦', link: 'https://www.bing.com/search?q=毛呢大衣起球怎么处理' },
+    { title: '下水道疏通', desc: '小苏打+白醋倒进去，沸水冲洗', link: 'https://www.bing.com/search?q=下水道疏通小妙招' },
+    { title: '衣服染上颜色', desc: '肥皂+小苏打煮开浸泡', link: 'https://www.bing.com/search?q=衣服染色怎么恢复' },
+    { title: '壁虎/蟑螂', desc: '洋葱切片放角落，气味驱虫', link: 'https://www.bing.com/search?q=家里驱虫自然方法' },
+    { title: '蔬菜保鲜', desc: '绿叶菜用厨房纸包好放密封袋', link: 'https://www.bing.com/search?q=蔬菜保鲜延长方法' },
   ];
 
   var PICKS = [
@@ -65,6 +92,24 @@
     { title: '📖 《霍乱时期的爱情》', desc: '马尔克斯 · 跨越半个世纪的爱情', link: 'https://www.bing.com/search?q=霍乱时期的爱情+书评' },
     { title: '📖 《思考，快与慢》', desc: '卡尼曼 · 诺贝尔奖得主的思维科学', link: 'https://www.bing.com/search?q=思考快与慢+书评' },
     { title: '🎧 八分', desc: '梁文道的文化评论播客', link: 'https://www.bing.com/search?q=八分+梁文道+播客' },
+    { title: '📖 《边城》', desc: '沈从文 · 湘西小镇的纯美与哀愁', link: 'https://www.bing.com/search?q=边城+沈从文+书评' },
+    { title: '📖 《解忧杂货店》', desc: '东野圭吾 · 穿越时空的温暖回信', link: 'https://www.bing.com/search?q=解忧杂货店+书评' },
+    { title: '📖 《牧羊少年》', desc: '保罗·柯艾略 · 当你想要某种东西时，整个宇宙会合力助你', link: 'https://www.bing.com/search?q=牧羊少年奇幻之旅+书评' },
+    { title: '🎧 大内密谈', desc: '音乐+生活，京城最老牌独立播客', link: 'https://www.bing.com/search?q=大内密谈+播客' },
+    { title: '📖 《人性的弱点》', desc: '卡耐基 · 人际关系的永恒经典', link: 'https://www.bing.com/search?q=人性的弱点+书评' },
+    { title: '📖 《万历十五年》', desc: '黄仁宇 · 大历史观下的明朝转折', link: 'https://www.bing.com/search?q=万历十五年+书评' },
+    { title: '🎧 喷嚏', desc: '两个女生的欢乐闲聊，笑到停不下来', link: 'https://www.bing.com/search?q=喷嚏+播客' },
+    { title: '📖 《房思琪的初恋乐园》', desc: '林奕含 · 文字美到让人心碎', link: 'https://www.bing.com/search?q=房思琪的初恋乐园+书评' },
+    { title: '📖 《你当像鸟飞往你的山》', desc: '塔拉 · 教育如何重塑一个人', link: 'https://www.bing.com/search?q=你当像鸟飞往你的山+书评' },
+    { title: '🎧 得意忘形', desc: '学霸主播聊心理学与自我成长', link: 'https://www.bing.com/search?q=得意忘形+播客' },
+    { title: '📖 《刀锋》', desc: '毛姆 · 一个人如何寻找生命的意义', link: 'https://www.bing.com/search?q=刀锋+毛姆+书评' },
+    { title: '📖 《原则》', desc: '达利欧 · 桥水基金创始人的生活与工作原则', link: 'https://www.bing.com/search?q=原则+达利欧+书评' },
+    { title: '🎧 看理想', desc: '梁文道团队出品的深度文化音频', link: 'https://www.bing.com/search?q=看理想+播客' },
+    { title: '📖 《小妇人》', desc: '路易莎 · 四个女孩的成长与选择', link: 'https://www.bing.com/search?q=小妇人+书评' },
+    { title: '📖 《时间的秩序》', desc: '罗韦利 · 诗意物理学，颠覆时间认知', link: 'https://www.bing.com/search?q=时间的秩序+书评' },
+    { title: '🎧 说归说', desc: '文化访谈类播客，对话有趣的人', link: 'https://www.bing.com/search?q=说归说+播客' },
+    { title: '📖 《海边的卡夫卡》', desc: '村上春树 · 十五岁少年的奇幻冒险', link: 'https://www.bing.com/search?q=海边的卡夫卡+书评' },
+    { title: '📖 《原子习惯》', desc: '詹姆斯·克利尔 · 微习惯带来巨大改变', link: 'https://www.bing.com/search?q=原子习惯+书评' },
   ];
 
   var SCENERY = [
@@ -86,8 +131,8 @@
     var el = document.createElement('div');
     el.id = 'photo-wall';
     var d = new Date().getDate();
-    var s1 = SCENERY[d % SCENERY.length];
-    var s2 = SCENERY[(d+3) % SCENERY.length];
+    var s1 = dailyPick(SCENERY);
+    var s2 = SCENERY[(dailyPick(SCENERY).title.length + new Date().getDate()) % SCENERY.length];
 
     el.innerHTML =
       '<svg class="pw-string" width="4" height="840" viewBox="0 0 4 840" preserveAspectRatio="none">' +
@@ -126,7 +171,7 @@
     document.body.appendChild(el);
 
     // Tip card
-    var tip = TIPS[d % TIPS.length];
+    var tip = TIPS[dailyPick(TIPS)];
     var tipTitle = el.querySelector('#pw-tip-title');
     var tipDesc = el.querySelector('#pw-tip-desc');
     if (tipTitle) tipTitle.textContent = tip.title;
@@ -139,7 +184,7 @@
     }
 
     // Daily pick (book/podcast)
-    var pick = PICKS[d % PICKS.length];
+    var pick = dailyPick(PICKS);
     var pTitle = el.querySelector('#pw-pick-title');
     var pDesc = el.querySelector('#pw-pick-desc');
     if (pTitle) pTitle.textContent = pick.title;
