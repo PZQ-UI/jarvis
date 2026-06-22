@@ -158,15 +158,14 @@
       tCard.title = '点击查看旅游攻略';
       tCard.onclick = function(e) { e.stopPropagation(); window.open(s2.link, '_blank'); };
     }
-    // Load Bing daily wallpaper as real travel photo
+    // Load Bing daily wallpaper via backend proxy
     var travelImg = el.querySelector('#pw-travel .pw-img');
     if (travelImg) {
-      fetch('https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1')
+      fetch('/api/bing-photo')
         .then(function(r) { return r.json(); })
         .then(function(d) {
-          if (d.images && d.images[0]) {
-            var url = 'https://www.bing.com' + d.images[0].url;
-            travelImg.style.backgroundImage = 'url(' + url + ')';
+          if (d.status === 'ok' && d.url) {
+            travelImg.style.backgroundImage = 'url(' + d.url + ')';
           }
         })
         .catch(function() {});

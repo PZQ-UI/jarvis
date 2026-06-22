@@ -143,6 +143,20 @@ async def api_chat(request: Request):
         return {"status": "error", "message": f"JARVIS: {error_msg}"}
 
 
+@app.get("/api/bing-photo")
+async def bing_photo():
+    """Proxy Bing daily wallpaper to avoid CORS."""
+    import httpx
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            r = await client.get("https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1")
+            data = r.json()
+            url = "https://www.bing.com" + data["images"][0]["url"]
+            return {"status": "ok", "url": url}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+
 @app.get("/topics", response_class=HTMLResponse)
 async def topics_page(request: Request):
     """Topic results page — client-side rendering from sessionStorage."""
