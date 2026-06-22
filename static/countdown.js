@@ -168,9 +168,11 @@
     var msg = document.createElement('div');
     msg.style.cssText =
       'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:100000;' +
-      'font-size:36px;font-weight:800;color:#e94560;text-align:center;' +
+      'font-family:"PingFang SC","Microsoft YaHei","楷体",KaiTi,serif;' +
+      'font-size:64px;font-weight:900;color:#e94560;text-align:center;' +
+      'text-shadow:0 4px 20px rgba(233,69,96,0.3);' +
       'animation:confetti-pop 2s ease-out forwards;pointer-events:none;';
-    msg.innerHTML = d.emoji + ' ' + d.name + '<br><span style="font-size:20px;">就是今天！贾维斯祝你快乐</span>';
+    msg.innerHTML = d.emoji + ' ' + d.name + '<br><span style="font-size:28px;font-weight:600;color:#ff6b81;">就是今天！贾维斯祝你快乐</span>';
     document.body.appendChild(msg);
     setTimeout(function() { msg.remove(); }, 3000);
   }
