@@ -337,9 +337,10 @@ a { color: var(--accent); text-decoration: none; }
 .tv-icon:hover { color:var(--accent); animation-play-state:paused; }
 @keyframes yarn-roll {
   0% { transform:translateX(0) rotate(0deg); }
-  30% { transform:translateX(-18px) rotate(30deg); }
-  70% { transform:translateX(12px) rotate(-20deg); }
-  100% { transform:translateX(-6px) rotate(10deg); }
+  25% { transform:translateX(-50px) rotate(60deg); }
+  50% { transform:translateX(-10px) rotate(120deg); }
+  75% { transform:translateX(30px) rotate(180deg); }
+  100% { transform:translateX(0) rotate(0deg); }
 }
 .tv-panel {
   width:210px; background:var(--card-bg); border-radius:var(--radius);
