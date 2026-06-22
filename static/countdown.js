@@ -3,7 +3,7 @@
   var el, listEl;
 
   var holidays = [
-    { name: '国庆节', date: '2026-10-01', emoji: '🇨🇳' },
+    { name: '国庆节', date: '2026-10-01', emoji: '🎆' },
     { name: '中秋节', date: '2026-10-06', emoji: '🥮' },
     { name: '重阳节', date: '2026-10-29', emoji: '🍂' },
     { name: '元旦', date: '2027-01-01', emoji: '🎉' },
