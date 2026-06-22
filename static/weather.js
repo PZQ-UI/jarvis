@@ -58,11 +58,11 @@
       });
   }
 
-  function fetchLocation(lat, lon) {
-    fetch('https://ipapi.co/' + lat + ',' + lon + '/json/')
+  function fetchLocation() {
+    fetch('https://ipapi.co/json/')
       .then(function(r) { return r.json(); })
       .then(function(d) {
-        var city = d.city || d.region || '';
+        var city = d.city || d.region || d.country_name || '';
         if (city) document.getElementById('w-city').textContent = city;
       })
       .catch(function() {});
@@ -94,14 +94,14 @@
       navigator.geolocation.getCurrentPosition(
         function(pos) {
           fetchWeather(pos.coords.latitude, pos.coords.longitude);
-          fetchLocation(pos.coords.latitude, pos.coords.longitude);
+          fetchLocation();
         },
         function() {
           fetch('https://ipapi.co/json/')
             .then(function(r) { return r.json(); })
             .then(function(d) {
               fetchWeather(d.latitude, d.longitude);
-              fetchLocation(d.latitude, d.longitude);
+              fetchLocation();
             })
             .catch(function() {});
         }
