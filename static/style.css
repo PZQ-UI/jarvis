@@ -391,8 +391,8 @@ a { color: var(--accent); text-decoration: none; }
 }
 .pw-card::before {
   content:''; position:absolute; top:-5px; left:50%; transform:translateX(-50%);
-  width:22px; height:12px; background:var(--accent);
-  border-radius:3px 3px 0 0; opacity:0.6;
+  width:22px; height:12px; background:#b8a090;
+  border-radius:3px 3px 0 0; opacity:0.8;
 }
 .pw-img {
   width:164px; height:96px; border-radius:1px; display:flex;
