@@ -1,14 +1,16 @@
 // JARVIS — Photo Wall
 (function() {
   var TIPS = [
-    { title: 'Ctrl+Shift+T', desc: '浏览器恢复关闭标签', link: 'https://support.google.com/chrome/answer/157179' },
-    { title: 'Win+V 剪贴板', desc: 'Windows 剪贴板历史', link: 'https://support.microsoft.com/windows/clipboard-in-windows' },
-    { title: 'Alt+Tab 切换', desc: '快速切换应用窗口', link: '' },
-    { title: 'F2 重命名', desc: '选中文件按F2快速重命名', link: '' },
-    { title: 'Win+Shift+S', desc: 'Windows 框选截图', link: '' },
-    { title: 'Ctrl+Z 撤销', desc: '几乎所有软件通用撤销', link: '' },
-    { title: '中键点击链接', desc: '在新标签页打开链接', link: '' },
-    { title: 'Win+. 表情', desc: 'Windows 表情符号面板', link: '' },
+    { title: '白醋除水垢', desc: '水壶加白醋烧开，水垢自动脱落', link: '' },
+    { title: '牙膏擦小白鞋', desc: '牙膏+旧牙刷，小白鞋焕然一新', link: '' },
+    { title: '微波炉清洁', desc: '一碗水+柠檬片加热3分钟，一擦即净', link: '' },
+    { title: '鸡蛋保鲜测试', desc: '放水里：沉底新鲜，浮起别吃', link: '' },
+    { title: '香蕉保鲜', desc: '用保鲜膜包住香蕉根部，多放3天', link: '' },
+    { title: '衣服去油渍', desc: '洗洁精+小苏打，涂抹静置再洗', link: '' },
+    { title: '冰箱除味', desc: '放一卷卫生纸或咖啡渣，吸味神器', link: '' },
+    { title: '毛巾变硬', desc: '白醋+小苏打泡洗，毛巾恢复柔软', link: '' },
+    { title: '手机支架', desc: '墨镜倒过来就是手机支架', link: '' },
+    { title: '切洋葱不流泪', desc: '先放冰箱冻10分钟再切', link: '' },
   ];
 
   var SCENERY = [
