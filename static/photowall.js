@@ -23,7 +23,17 @@
 
       // Card 1: Today's Picks
       '<div class="pw-card pw-tilt1" onclick="window.open(\'https://tophub.today\',\'_blank\')" title="点击查看今日热榜">' +
-        '<div class="pw-img" style="background:linear-gradient(135deg, #fff5e6 0%, #ffe0b2 50%, #ffcc80 100%);display:flex;align-items:center;justify-content:center;font-size:26px;">📰</div>' +
+        '<div class="pw-img" style="background:linear-gradient(180deg, #2c3e50 0%, #3a5068 15%, #c8a87c 25%, #e8d5b0 35%, #f5e6c8 45%, #dfc8a0 55%, #b8956e 65%, #8b6b4a 75%, #5a4030 85%, #3a2a1a 100%);position:relative;overflow:hidden;">' +
+          '<div style="position:absolute;top:30%;left:10%;right:10%;height:40%;background:rgba(255,250,240,0.15);border-radius:2px;border:1px solid rgba(0,0,0,0.1);"></div>' +
+          '<div style="position:absolute;top:33%;left:15%;width:25%;height:3px;background:rgba(0,0,0,0.15);border-radius:1px;"></div>' +
+          '<div style="position:absolute;top:40%;left:15%;width:35%;height:3px;background:rgba(0,0,0,0.12);border-radius:1px;"></div>' +
+          '<div style="position:absolute;top:47%;left:15%;width:30%;height:3px;background:rgba(0,0,0,0.12);border-radius:1px;"></div>' +
+          '<div style="position:absolute;top:54%;left:15%;width:40%;height:3px;background:rgba(0,0,0,0.1);border-radius:1px;"></div>' +
+          '<div style="position:absolute;top:33%;left:50%;width:35%;height:3px;background:rgba(0,0,0,0.12);border-radius:1px;"></div>' +
+          '<div style="position:absolute;top:40%;left:50%;width:30%;height:3px;background:rgba(0,0,0,0.1);border-radius:1px;"></div>' +
+          '<div style="position:absolute;top:47%;left:50%;width:38%;height:3px;background:rgba(0,0,0,0.1);border-radius:1px;"></div>' +
+          '<div style="position:absolute;bottom:15%;left:20%;right:20%;height:15%;background:rgba(255,250,240,0.2);border-radius:1px;border:1px solid rgba(0,0,0,0.06);"></div>' +
+        '</div>' +
         '<div class="pw-title">今日必看</div>' +
         '<div class="pw-desc">文章 · 热榜 · 精选</div>' +
       '</div>' +
