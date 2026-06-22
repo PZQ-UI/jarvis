@@ -171,7 +171,7 @@
     document.body.appendChild(el);
 
     // Tip card
-    var tip = TIPS[dailyPick(TIPS)];
+    var tip = dailyPick(TIPS);
     var tipTitle = el.querySelector('#pw-tip-title');
     var tipDesc = el.querySelector('#pw-tip-desc');
     if (tipTitle) tipTitle.textContent = tip.title;
