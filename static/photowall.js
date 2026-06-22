@@ -158,6 +158,21 @@
       tCard.title = '点击查看旅游攻略';
       tCard.onclick = function(e) { e.stopPropagation(); window.open(s2.link, '_blank'); };
     }
+    // Fetch real travel photo from Chinese CDN
+    fetchTravelPhoto(s2);
+  }
+
+  function fetchTravelPhoto(dest) {
+    var imgEl = document.querySelector('#pw-travel .pw-img');
+    if (!imgEl) return;
+    fetch('https://www.dmoe.cc/random.php?return=json')
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (d.code === 200 && d.imgurl) {
+          imgEl.style.background = 'url(' + d.imgurl + ') center/cover';
+        }
+      })
+      .catch(function() {});
   }
 
   if (document.readyState === 'loading') {
