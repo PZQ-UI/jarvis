@@ -38,14 +38,14 @@
     '问：贾维斯为什么是金毛？答：因为猫太高冷了，不适合当管家。',
   ];
 
-  var emojis = ['🐕','💛','✨','🌟','🍀','🎈','☕','🌻','🫶','🐾','💫','🌙','⭐','🔥','💡','🎵'];
+  var faces = ['(｡･ω･｡)','(◍•ᴗ•◍)','( ˘ ³˘)♥','(ᵔᴥᵔ)','(◕‿◕)','(≧▽≦)','(●´ω｀●)','(╹◡╹)','(◠‿◠)','(￣▽￣)','(*´▽`*)','(｡♥‿♥｡)','(´｡• ᵕ •｡`)','(●♡∀♡)','(๑˘︶˘๑)','(✿◠‿◠)'];
 
   function getTodayQuote() {
     var now = new Date();
     var day = now.getFullYear() * 1000 + Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
     var idx = day % quotes.length;
-    var emoji = emojis[idx % emojis.length];
-    return quotes[idx] + ' ' + emoji;
+    var face = faces[idx % faces.length];
+    return quotes[idx] + ' ' + face;
   }
 
   function init() {
