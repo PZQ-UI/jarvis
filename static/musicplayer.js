@@ -2,16 +2,7 @@
 (function() {
   var playlist = [
     { name: '内置BGM', src: '/static/pet/music.mp3' },
-  ];
-  // Daily hot songs — rotated from public preview URLs
-  var dailyHits = [
-    { name: '每日推荐 🎵 晴天 — 周杰伦', src: '' },
-    { name: '每日推荐 🎵 夜曲 — 周杰伦', src: '' },
-    { name: '每日推荐 🎵 稻香 — 周杰伦', src: '' },
-    { name: '每日推荐 🎵 起风了 — 买辣椒也用券', src: '' },
-    { name: '每日推荐 🎵 孤勇者 — 陈奕迅', src: '' },
-    { name: '每日推荐 🎵 错位时空 — 艾辰', src: '' },
-    { name: '每日推荐 🎵 赤伶 — HITA', src: '' },
+    { name: '内置BGM (wav)', src: '/static/pet/bgm.wav' },
   ];
   var currentIdx = 0;
   var audio = new Audio();
@@ -22,32 +13,9 @@
       var s = localStorage.getItem('jarvis_playlist');
       if (s) playlist = JSON.parse(s);
     } catch(e) {}
-    // Daily hot song at index 0
+    // Daily rotation
     var day = new Date().getDate();
-    var hot = dailyHits[day % dailyHits.length];
-    var hotName = hot.name.replace('每日推荐 🎵 ', '');
-    if (playlist.length === 0 || playlist[0].name.indexOf('每日推荐') !== 0) {
-      playlist.unshift({ name: hot.name, src: '' });
-    } else {
-      playlist[0] = { name: hot.name, src: playlist[0].src || '' };
-    }
-    currentIdx = 0;
-    // Fetch real audio URL for daily song
-    fetchDailySong(hotName);
-  }
-
-  function fetchDailySong(query) {
-    fetch('https://api.uomg.com/api/netease.search?key=' + encodeURIComponent(query) + '&limit=1')
-      .then(function(r) { return r.json(); })
-      .then(function(d) {
-        if (d.code === 1 && d.data && d.data[0] && (d.data[0].url || d.data[0].mp3url)) {
-          playlist[0].src = d.data[0].url || d.data[0].mp3url;
-          if (currentIdx === 0 && audio.src === '' || audio.src === window.location.href + '/static/pet/music.mp3') {
-            play(0);
-          }
-        }
-      })
-      .catch(function() {});
+    currentIdx = day % playlist.length;
   }
 
   function savePlaylist() {
@@ -100,9 +68,8 @@
           '<button id="tv-play-btn" class="tv-btn">▶</button>' +
           '<button id="tv-next-btn" class="tv-btn">⏭</button>' +
         '</div>' +
-        '<div class="tv-search-row"><input id="tv-search" placeholder="🔍 搜索歌曲..." style="width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--card-bg);color:var(--text);"><div id="tv-search-results" style="max-height:120px;overflow-y:auto;font-size:11px;"></div></div>' +
         '<div class="tv-playlist" id="tv-playlist"></div>' +
-        '<div class="tv-add">+ 本地歌曲</div>' +
+        '<div class="tv-add">+ 添加本地歌曲</div>' +
       '</div>';
     document.body.appendChild(el);
 
@@ -115,16 +82,6 @@
       if (audio.duration) audio.currentTime = (this.value / 100) * audio.duration;
     };
     el.querySelector('.tv-add').onclick = function(e) { e.stopPropagation(); addSong(); };
-
-    // Search
-    var searchTimer;
-    document.getElementById('tv-search').oninput = function(e) {
-      e.stopPropagation();
-      clearTimeout(searchTimer);
-      var q = this.value.trim();
-      if (!q) { document.getElementById('tv-search-results').innerHTML = ''; return; }
-      searchTimer = setTimeout(function() { searchSongs(q); }, 500);
-    };
 
     audio.ontimeupdate = updateUI;
     audio.onended = next;
