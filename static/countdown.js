@@ -117,7 +117,7 @@
     if (!name) return;
     var date = prompt('日期 (YYYY-MM-DD)：', new Date().toISOString().slice(0,10));
     if (!date) return;
-    var emoji = prompt('图标 (emoji)：', '📅') || '📅';
+    var emoji = prompt('图标 (emoji)：', '❤️') || '❤️';
     var custom = loadCustom();
     custom.push({ name: name, date: date, emoji: emoji });
     saveCustom(custom);
@@ -173,7 +173,7 @@
     if (!weather) { setTimeout(init, 300); return; }
     el = document.createElement('div');
     el.id = 'countdown-widget';
-    el.innerHTML = '<div style="font-size:12px;color:#999;margin-bottom:4px;">📅 倒计时</div>';
+    el.innerHTML = '<div style="font-size:14px;font-weight:600;color:#555;margin-bottom:6px;">📅 倒计时 & 纪念日</div>';
     listEl = document.createElement('div');
     el.appendChild(listEl);
     weather.parentNode.insertBefore(el, weather.nextSibling);
