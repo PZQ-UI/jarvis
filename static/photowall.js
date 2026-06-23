@@ -128,7 +128,7 @@
 
       // Card 4: Travel (clickable, loads local image)
       '<div class="pw-card pw-tilt4" id="pw-travel">' +
-        '<div class="pw-img pw-img-cover" id="pw-travel-img" style="background:url(/static/pet/travel.jpg) center/cover;position:relative;overflow:hidden;cursor:pointer;">' +
+        '<div style="width:164px;height:96px;background:url(/static/pet/travel.jpg) center/cover;position:relative;overflow:hidden;cursor:pointer;margin:0 auto;" id="pw-travel-img">' +
           '<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.45);color:#fff;font-size:11px;padding:3px 6px;text-align:center;">' + s2.title + '</div>' +
         '</div>' +
         '<div class="pw-desc" style="text-align:center;">' + s2.desc + '</div>' +
