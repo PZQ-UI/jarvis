@@ -128,7 +128,9 @@
 
       // Card 4: Travel (mirrors card 1 structure)
       '<div class="pw-card pw-tilt4" id="pw-travel">' +
-        '<div class="pw-img pw-img-cover" style="background:url(/static/pet/travel.jpg) center/cover;position:relative;overflow:hidden;cursor:pointer;">' +
+        '<div class="pw-img pw-img-cover" style="position:relative;overflow:hidden;cursor:pointer;">' +
+          '<img src=\"/static/pet/travel.jpg?' + Date.now() + '\" style=\"width:164px;height:96px;object-fit:cover;display:block;\">' +
+          '<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.45);color:#fff;font-size:11px;padding:3px 6px;text-align:center;">' + s2.title + '</div>' +
           '<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.45);color:#fff;font-size:11px;padding:3px 6px;text-align:center;" id="pw-travel-label">' + s2.title + '</div>' +
         '</div>' +
         '<div class="pw-desc" style="text-align:center;">' + s2.desc + '</div>' +
@@ -244,16 +246,14 @@
       };
     }
     // Load Bing daily wallpaper via backend proxy
-    var travelBg = el.querySelector('#pw-travel .pw-img');
-    if (travelBg) {
+    var travelImg = el.querySelector('#pw-travel img');
+    if (travelImg) {
       fetch('/api/bing-photo')
         .then(function(r) { return r.json(); })
         .then(function(d) {
           if (d.status === 'ok' && d.url) {
             var testImg = new Image();
-            testImg.onload = function() {
-              travelBg.style.backgroundImage = 'url(' + d.url + ')';
-            };
+            testImg.onload = function() { travelImg.src = d.url; };
             testImg.onerror = function() {};
             testImg.src = d.url;
           }
