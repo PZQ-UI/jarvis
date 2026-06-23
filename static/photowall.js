@@ -235,10 +235,13 @@
 
     // Travel card click
     var tCard = el.querySelector('#pw-travel');
-    if (tCard && s2.link) {
+    if (tCard) {
       tCard.style.cursor = 'pointer';
-      tCard.title = '点击查看旅游攻略';
-      tCard.onclick = function(e) { e.stopPropagation(); window.open(s2.link, '_blank'); };
+      tCard.title = '点击查看小红书攻略';
+      tCard.onclick = function(e) {
+        e.stopPropagation();
+        window.open('https://www.xiaohongshu.com/search_result?keyword=' + encodeURIComponent(s2.title + ' 旅游攻略'), '_blank');
+      };
     }
     // Load Bing daily wallpaper via backend proxy
     var travelImg = el.querySelector('#pw-travel .pw-img');
