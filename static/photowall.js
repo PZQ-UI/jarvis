@@ -129,7 +129,7 @@
       // Card 4: Travel (mirrors card 1 structure)
       '<div class="pw-card pw-tilt4" id="pw-travel">' +
         '<div style="width:164px;height:96px;margin:0 auto;position:relative;overflow:hidden;cursor:pointer;border-radius:1px;">' +
-          '<img src=\"/static/pet/travel.jpg\" style=\"width:100%;height:100%;object-fit:cover;display:block;border-radius:1px;\">' +
+          '<img src=\"/static/pet/travel-bg.jpg\" style=\"width:100%;height:100%;object-fit:cover;display:block;border-radius:1px;\">' +
           '<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.45);color:#fff;font-size:11px;padding:3px 6px;text-align:center;">' + s2.title + '</div>' +
           '<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.45);color:#fff;font-size:11px;padding:3px 6px;text-align:center;" id="pw-travel-label">' + s2.title + '</div>' +
         '</div>' +
