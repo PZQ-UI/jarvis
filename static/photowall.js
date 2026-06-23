@@ -246,13 +246,18 @@
     // Load Bing daily wallpaper via backend proxy
     var travelImg = el.querySelector('#pw-travel .pw-img');
     if (travelImg) {
+      travelImg.style.backgroundImage = 'url(/static/pet/travel.jpg)';
+      travelImg.style.backgroundSize = 'cover';
+      travelImg.style.backgroundPosition = 'center';
       fetch('/api/bing-photo')
         .then(function(r) { return r.json(); })
         .then(function(d) {
           if (d.status === 'ok' && d.url) {
-            travelImg.style.backgroundImage = 'url(' + d.url + ')';
-            travelImg.style.backgroundSize = 'cover';
-            travelImg.style.backgroundPosition = 'center';
+            var testImg = new Image();
+            testImg.onload = function() {
+              travelImg.style.backgroundImage = 'url(' + d.url + ')';
+            };
+            testImg.src = d.url;
           }
         })
         .catch(function() {});
