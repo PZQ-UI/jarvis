@@ -128,8 +128,7 @@
 
       // Card 4: Travel (clickable, loads local image)
       '<div class="pw-card pw-tilt4" id="pw-travel">' +
-        '<div class="pw-img" style="position:relative;overflow:hidden;cursor:pointer;">' +
-          '<img src="/static/pet/travel.jpg" style="width:164px;height:96px;object-fit:cover;display:block;" onerror="this.src=\'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22164%22 height=%2296%22%3E%3Crect fill=%22%23a0c0d8%22 width=%22164%22 height=%2296%22/%3E%3Ctext x=%2282%22 y=%2254%22 text-anchor=%22middle%22 fill=%22%23fff%22%3E🏔️%3C/text%3E%3C/svg%3E\';">' +
+        '<div class="pw-img pw-img-cover" id="pw-travel-img" style="background:url(/static/pet/travel.jpg) center/cover;position:relative;overflow:hidden;cursor:pointer;">' +
           '<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.45);color:#fff;font-size:11px;padding:3px 6px;text-align:center;">' + s2.title + '</div>' +
         '</div>' +
         '<div class="pw-desc" style="text-align:center;">' + s2.desc + '</div>' +
@@ -245,14 +244,16 @@
       };
     }
     // Load Bing daily wallpaper via backend proxy
-    var travelImg = el.querySelector('#pw-travel img');
+    var travelImg = el.querySelector('#pw-travel-img');
     if (travelImg) {
       fetch('/api/bing-photo')
         .then(function(r) { return r.json(); })
         .then(function(d) {
           if (d.status === 'ok' && d.url) {
             var testImg = new Image();
-            testImg.onload = function() { travelImg.src = d.url; };
+            testImg.onload = function() {
+              travelImg.style.backgroundImage = 'url(' + d.url + ')';
+            };
             testImg.onerror = function() {};
             testImg.src = d.url;
           }
