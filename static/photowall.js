@@ -126,10 +126,10 @@
         '<div class="pw-desc" id="pw-pick-desc">点击了解详情</div>' +
       '</div>' +
 
-      // Card 4: Travel (clickable, loads local image)
+      // Card 4: Travel (mirrors card 1 structure)
       '<div class="pw-card pw-tilt4" id="pw-travel">' +
-        '<div style="width:164px;height:96px;background:url(/static/pet/travel.jpg) center/cover;position:relative;overflow:hidden;cursor:pointer;margin:0 auto;" id="pw-travel-img">' +
-          '<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.45);color:#fff;font-size:11px;padding:3px 6px;text-align:center;">' + s2.title + '</div>' +
+        '<div class="pw-img pw-img-cover" style="background:url(/static/pet/travel.jpg) center/cover;position:relative;overflow:hidden;cursor:pointer;">' +
+          '<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.45);color:#fff;font-size:11px;padding:3px 6px;text-align:center;" id="pw-travel-label">' + s2.title + '</div>' +
         '</div>' +
         '<div class="pw-desc" style="text-align:center;">' + s2.desc + '</div>' +
       '</div>';
@@ -244,15 +244,15 @@
       };
     }
     // Load Bing daily wallpaper via backend proxy
-    var travelImg = el.querySelector('#pw-travel-img');
-    if (travelImg) {
+    var travelBg = el.querySelector('#pw-travel .pw-img');
+    if (travelBg) {
       fetch('/api/bing-photo')
         .then(function(r) { return r.json(); })
         .then(function(d) {
           if (d.status === 'ok' && d.url) {
             var testImg = new Image();
             testImg.onload = function() {
-              travelImg.style.backgroundImage = 'url(' + d.url + ')';
+              travelBg.style.backgroundImage = 'url(' + d.url + ')';
             };
             testImg.onerror = function() {};
             testImg.src = d.url;
