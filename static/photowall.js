@@ -112,9 +112,9 @@
         '<div class="pw-desc">文章 · 热榜 · 精选</div>' +
       '</div>' +
 
-      // Card 2: Daily Tip / Tutorial
+      // Card 2: Daily Tip / Tutorial (auto-search image)
       '<div class="pw-card pw-tilt2" id="pw-tip">' +
-        '<div class="pw-img pw-img-cover" style="background:url(/static/pet/tips.jpg) center/cover;background-color:#e8e4f0;"></div>' +
+        '<div class="pw-img pw-img-cover" id="pw-tip-img" style="background-color:#e8e4f0;"></div>' +
         '<div class="pw-title" id="pw-tip-title">每日小技巧</div>' +
         '<div class="pw-desc" id="pw-tip-desc">点击学习</div>' +
       '</div>' +
@@ -140,8 +140,21 @@
     var tip = dailyPick(TIPS);
     var tipTitle = el.querySelector('#pw-tip-title');
     var tipDesc = el.querySelector('#pw-tip-desc');
+    var tipImg = el.querySelector('#pw-tip-img');
     if (tipTitle) tipTitle.textContent = tip.title;
     if (tipDesc) tipDesc.textContent = tip.desc;
+    if (tipImg) {
+      fetch('/api/search-image?q=' + encodeURIComponent(tip.title + ' ' + tip.desc))
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+          if (d.status === 'ok' && d.url) {
+            tipImg.style.backgroundImage = 'url(' + d.url + ')';
+            tipImg.style.backgroundSize = 'cover';
+            tipImg.style.backgroundPosition = 'center';
+          }
+        })
+        .catch(function() {});
+    }
     var tipCard = el.querySelector('#pw-tip');
     if (tipCard && tip.link) {
       tipCard.style.cursor = 'pointer';
