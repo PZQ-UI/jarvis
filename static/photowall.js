@@ -68,8 +68,8 @@
     { title: '📖 《百年孤独》', desc: '马尔克斯 · 魔幻现实主义的巅峰', link: 'https://www.bing.com/search?q=百年孤独+书评', img: '/static/pet/pick.jpg' },
     { title: '📖 《人间值得》', desc: '中村恒子 · 90岁奶奶的人生智慧', link: 'https://www.bing.com/search?q=人间值得+书评', img: '/static/pet/pick.jpg' },
     { title: '📖 《被讨厌的勇气》', desc: '岸见一郎 · 阿德勒心理学通俗读本', link: 'https://www.bing.com/search?q=被讨厌的勇气+书评', img: '/static/pet/pick.jpg' },
-    { title: '🎧 文化有限', desc: '每周聊一本书，轻松幽默有深度', link: 'https://www.bing.com/search?q=文化有限+播客', img: '/static/pet/pick.jpg' },
-    { title: '🎧 随机波动', desc: '三位女性媒体人的泛文化播客', link: 'https://www.bing.com/search?q=随机波动+播客', img: '/static/pet/pick.jpg' },
+    { title: '🎧 文化有限', desc: '每周聊一本书，轻松幽默有深度', link: 'https://music.163.com/#/search/m/?s=文化有限', img: '/static/pet/pick.jpg' },
+    { title: '🎧 随机波动', desc: '三位女性媒体人的泛文化播客', link: 'https://www.bing.com/search?q=随机波动', img: '/static/pet/pick.jpg' },
     { title: '🎧 不合时宜', desc: '年轻人视角聊社会文化议题', link: 'https://www.bing.com/search?q=不合时宜+播客', img: '/static/pet/pick.jpg' },
     { title: '📖 《局外人》', desc: '加缪 · 给所有在人群中感到疏离的人', link: 'https://www.bing.com/search?q=局外人+加缪+书评', img: '/static/pet/pick.jpg' },
     { title: '📖 《蛤蟆先生》', desc: '罗伯特 · 一本给成年人的心理疗愈书', link: 'https://www.bing.com/search?q=蛤蟆先生去看心理医生+书评', img: '/static/pet/pick.jpg' },
@@ -221,7 +221,16 @@
     if (pCard) {
       pCard.style.cursor = 'pointer';
       pCard.title = '点击查看详情';
-      pCard.onclick = function(e) { e.stopPropagation(); window.open(pick.link, '_blank'); };
+      pCard.onclick = function(e) {
+        e.stopPropagation();
+        var dest = pick.link;
+        // Podcasts go to Netease, books to Bing
+        if (pick.title.indexOf('🎧') === 0) {
+          var kw = pick.title.replace(/^🎧 /, '').replace(/[《》]/g, '');
+          dest = 'https://music.163.com/#/search/m/?s=' + encodeURIComponent(kw);
+        }
+        window.open(dest, '_blank');
+      };
     }
 
     // Travel card click
