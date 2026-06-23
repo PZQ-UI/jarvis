@@ -136,16 +136,22 @@
 
     document.body.appendChild(el);
 
-    // Card 1: auto-search news image
+    // Card 1: auto-search news image with fallback
     var newsImg = el.querySelector('#pw-news-img');
     if (newsImg) {
+      newsImg.style.backgroundImage = 'url(/static/pet/news.jpg)';
+      newsImg.style.backgroundSize = 'cover';
+      newsImg.style.backgroundPosition = 'center';
       fetch('/api/search-image?q=' + encodeURIComponent('今日新闻热点'))
         .then(function(r) { return r.json(); })
         .then(function(d) {
           if (d.status === 'ok' && d.url) {
-            newsImg.style.backgroundImage = 'url(' + d.url + ')';
-            newsImg.style.backgroundSize = 'cover';
-            newsImg.style.backgroundPosition = 'center';
+            var testImg = new Image();
+            testImg.onload = function() {
+              newsImg.style.backgroundImage = 'url(' + d.url + ')';
+            };
+            testImg.onerror = function() {};
+            testImg.src = d.url;
           }
         })
         .catch(function() {});
@@ -163,13 +169,18 @@
     if (tipTitle) tipTitle.textContent = tip.title;
     if (tipDesc) tipDesc.textContent = tip.desc;
     if (tipImg) {
+      tipImg.style.backgroundImage = 'url(/static/pet/tips.jpg)';
+      tipImg.style.backgroundSize = 'cover';
+      tipImg.style.backgroundPosition = 'center';
       fetch('/api/search-image?q=' + encodeURIComponent(tip.title + ' ' + tip.desc))
         .then(function(r) { return r.json(); })
         .then(function(d) {
           if (d.status === 'ok' && d.url) {
-            tipImg.style.backgroundImage = 'url(' + d.url + ')';
-            tipImg.style.backgroundSize = 'cover';
-            tipImg.style.backgroundPosition = 'center';
+            var testImg = new Image();
+            testImg.onload = function() {
+              tipImg.style.backgroundImage = 'url(' + d.url + ')';
+            };
+            testImg.src = d.url;
           }
         })
         .catch(function() {});
@@ -189,14 +200,19 @@
     if (pTitle) pTitle.textContent = pick.title;
     if (pDesc) pDesc.textContent = pick.desc;
     if (pImg) {
+      pImg.style.backgroundImage = 'url(/static/pet/pick.jpg)';
+      pImg.style.backgroundSize = 'cover';
+      pImg.style.backgroundPosition = 'center';
       var q = pick.title.replace(/^[📖🎧] /, '').replace(/[《》]/g, ' ');
       fetch('/api/search-image?q=' + encodeURIComponent(q + ' 封面'))
         .then(function(r) { return r.json(); })
         .then(function(d) {
           if (d.status === 'ok' && d.url) {
-            pImg.style.backgroundImage = 'url(' + d.url + ')';
-            pImg.style.backgroundSize = 'cover';
-            pImg.style.backgroundPosition = 'center';
+            var testImg = new Image();
+            testImg.onload = function() {
+              pImg.style.backgroundImage = 'url(' + d.url + ')';
+            };
+            testImg.src = d.url;
           }
         })
         .catch(function() {});
