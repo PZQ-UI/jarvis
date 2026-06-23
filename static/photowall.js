@@ -62,54 +62,20 @@
   ];
 
   var PICKS = [
-    { title: '📖 《活着》', desc: '余华 · 人是为了活着本身而活着', link: 'https://www.bing.com/search?q=活着+余华+书评' },
-    { title: '📖 《小王子》', desc: '圣埃克苏佩里 · 真正重要的东西用眼睛是看不见的', link: 'https://www.bing.com/search?q=小王子+书评' },
-    { title: '📖 《三体》', desc: '刘慈欣 · 给岁月以文明，给时光以生命', link: 'https://www.bing.com/search?q=三体+刘慈欣+书评' },
-    { title: '📖 《百年孤独》', desc: '马尔克斯 · 魔幻现实主义的巅峰', link: 'https://www.bing.com/search?q=百年孤独+书评' },
-    { title: '📖 《人间值得》', desc: '中村恒子 · 90岁奶奶的人生智慧', link: 'https://www.bing.com/search?q=人间值得+书评' },
-    { title: '📖 《被讨厌的勇气》', desc: '岸见一郎 · 阿德勒心理学通俗读本', link: 'https://www.bing.com/search?q=被讨厌的勇气+书评' },
-    { title: '🎧 文化有限', desc: '每周聊一本书，轻松幽默有深度', link: 'https://www.bing.com/search?q=文化有限+播客' },
-    { title: '🎧 随机波动', desc: '三位女性媒体人的泛文化播客', link: 'https://www.bing.com/search?q=随机波动+播客' },
-    { title: '🎧 不合时宜', desc: '年轻人视角聊社会文化议题', link: 'https://www.bing.com/search?q=不合时宜+播客' },
-    { title: '📖 《局外人》', desc: '加缪 · 给所有在人群中感到疏离的人', link: 'https://www.bing.com/search?q=局外人+加缪+书评' },
-    { title: '📖 《蛤蟆先生》', desc: '罗伯特 · 一本给成年人的心理疗愈书', link: 'https://www.bing.com/search?q=蛤蟆先生去看心理医生+书评' },
-    { title: '🎧 谐星聊天会', desc: '脱口秀演员聊日常，笑到肚子疼', link: 'https://www.bing.com/search?q=谐星聊天会+播客' },
-    { title: '🎧 日谈公园', desc: '文化类播客标杆，选题包罗万象', link: 'https://www.bing.com/search?q=日谈公园+播客' },
-    { title: '📖 《月亮与六便士》', desc: '毛姆 · 满地六便士，他却抬头看见了月亮', link: 'https://www.bing.com/search?q=月亮与六便士+书评' },
-    { title: '📖 《围城》', desc: '钱锺书 · 城里的人想出来，城外的人想进去', link: 'https://www.bing.com/search?q=围城+钱锺书+书评' },
-    { title: '📖 《1984》', desc: '乔治·奥威尔 · 反乌托邦经典', link: 'https://www.bing.com/search?q=1984+奥威尔+书评' },
-    { title: '📖 《人类简史》', desc: '赫拉利 · 从动物到上帝', link: 'https://www.bing.com/search?q=人类简史+书评' },
-    { title: '📖 《非暴力沟通》', desc: '马歇尔 · 说话之前，先看见对方的感受', link: 'https://www.bing.com/search?q=非暴力沟通+书评' },
-    { title: '📖 《平凡的世界》', desc: '路遥 · 平凡人的不平凡史诗', link: 'https://www.bing.com/search?q=平凡的世界+书评' },
-    { title: '📖 《追风筝的人》', desc: '胡赛尼 · 为你，千千万万遍', link: 'https://www.bing.com/search?q=追风筝的人+书评' },
-    { title: '🎧 故事FM', desc: '用你的声音讲述真实故事', link: 'https://www.bing.com/search?q=故事FM+播客' },
-    { title: '🎧 忽左忽右', desc: '文化沙龙式播客，题材广泛', link: 'https://www.bing.com/search?q=忽左忽右+播客' },
-    { title: '🎧 声东击西', desc: '驻美记者聊世界新鲜事', link: 'https://www.bing.com/search?q=声东击西+播客' },
-    { title: '📖 《杀死一只知更鸟》', desc: '哈珀·李 · 关于勇气与正义的成长故事', link: 'https://www.bing.com/search?q=杀死一只知更鸟+书评' },
-    { title: '📖 《苏菲的世界》', desc: '乔斯坦 · 一封哲学入门的长信', link: 'https://www.bing.com/search?q=苏菲的世界+书评' },
-    { title: '📖 《刻意练习》', desc: '艾利克森 · 天才不是天生的', link: 'https://www.bing.com/search?q=刻意练习+书评' },
-    { title: '🎧 无聊斋', desc: '两个主播闲聊生活琐事，轻松有趣', link: 'https://www.bing.com/search?q=无聊斋+播客' },
-    { title: '📖 《霍乱时期的爱情》', desc: '马尔克斯 · 跨越半个世纪的爱情', link: 'https://www.bing.com/search?q=霍乱时期的爱情+书评' },
-    { title: '📖 《思考，快与慢》', desc: '卡尼曼 · 诺贝尔奖得主的思维科学', link: 'https://www.bing.com/search?q=思考快与慢+书评' },
-    { title: '🎧 八分', desc: '梁文道的文化评论播客', link: 'https://www.bing.com/search?q=八分+梁文道+播客' },
-    { title: '📖 《边城》', desc: '沈从文 · 湘西小镇的纯美与哀愁', link: 'https://www.bing.com/search?q=边城+沈从文+书评' },
-    { title: '📖 《解忧杂货店》', desc: '东野圭吾 · 穿越时空的温暖回信', link: 'https://www.bing.com/search?q=解忧杂货店+书评' },
-    { title: '📖 《牧羊少年》', desc: '保罗·柯艾略 · 当你想要某种东西时，整个宇宙会合力助你', link: 'https://www.bing.com/search?q=牧羊少年奇幻之旅+书评' },
-    { title: '🎧 大内密谈', desc: '音乐+生活，京城最老牌独立播客', link: 'https://www.bing.com/search?q=大内密谈+播客' },
-    { title: '📖 《人性的弱点》', desc: '卡耐基 · 人际关系的永恒经典', link: 'https://www.bing.com/search?q=人性的弱点+书评' },
-    { title: '📖 《万历十五年》', desc: '黄仁宇 · 大历史观下的明朝转折', link: 'https://www.bing.com/search?q=万历十五年+书评' },
-    { title: '🎧 喷嚏', desc: '两个女生的欢乐闲聊，笑到停不下来', link: 'https://www.bing.com/search?q=喷嚏+播客' },
-    { title: '📖 《房思琪的初恋乐园》', desc: '林奕含 · 文字美到让人心碎', link: 'https://www.bing.com/search?q=房思琪的初恋乐园+书评' },
-    { title: '📖 《你当像鸟飞往你的山》', desc: '塔拉 · 教育如何重塑一个人', link: 'https://www.bing.com/search?q=你当像鸟飞往你的山+书评' },
-    { title: '🎧 得意忘形', desc: '学霸主播聊心理学与自我成长', link: 'https://www.bing.com/search?q=得意忘形+播客' },
-    { title: '📖 《刀锋》', desc: '毛姆 · 一个人如何寻找生命的意义', link: 'https://www.bing.com/search?q=刀锋+毛姆+书评' },
-    { title: '📖 《原则》', desc: '达利欧 · 桥水基金创始人的生活与工作原则', link: 'https://www.bing.com/search?q=原则+达利欧+书评' },
-    { title: '🎧 看理想', desc: '梁文道团队出品的深度文化音频', link: 'https://www.bing.com/search?q=看理想+播客' },
-    { title: '📖 《小妇人》', desc: '路易莎 · 四个女孩的成长与选择', link: 'https://www.bing.com/search?q=小妇人+书评' },
-    { title: '📖 《时间的秩序》', desc: '罗韦利 · 诗意物理学，颠覆时间认知', link: 'https://www.bing.com/search?q=时间的秩序+书评' },
-    { title: '🎧 说归说', desc: '文化访谈类播客，对话有趣的人', link: 'https://www.bing.com/search?q=说归说+播客' },
-    { title: '📖 《海边的卡夫卡》', desc: '村上春树 · 十五岁少年的奇幻冒险', link: 'https://www.bing.com/search?q=海边的卡夫卡+书评' },
-    { title: '📖 《原子习惯》', desc: '詹姆斯·克利尔 · 微习惯带来巨大改变', link: 'https://www.bing.com/search?q=原子习惯+书评' },
+    { title: '📖 《活着》', desc: '余华 · 人是为了活着本身而活着', link: 'https://www.bing.com/search?q=活着+余华+书评', img: '/static/pet/pick.jpg' },
+    { title: '📖 《小王子》', desc: '圣埃克苏佩里 · 真正重要的东西用眼睛是看不见的', link: 'https://www.bing.com/search?q=小王子+书评', img: '/static/pet/pick.jpg' },
+    { title: '📖 《三体》', desc: '刘慈欣 · 给岁月以文明，给时光以生命', link: 'https://www.bing.com/search?q=三体+刘慈欣+书评', img: '/static/pet/pick.jpg' },
+    { title: '📖 《百年孤独》', desc: '马尔克斯 · 魔幻现实主义的巅峰', link: 'https://www.bing.com/search?q=百年孤独+书评', img: '/static/pet/pick.jpg' },
+    { title: '📖 《人间值得》', desc: '中村恒子 · 90岁奶奶的人生智慧', link: 'https://www.bing.com/search?q=人间值得+书评', img: '/static/pet/pick.jpg' },
+    { title: '📖 《被讨厌的勇气》', desc: '岸见一郎 · 阿德勒心理学通俗读本', link: 'https://www.bing.com/search?q=被讨厌的勇气+书评', img: '/static/pet/pick.jpg' },
+    { title: '🎧 文化有限', desc: '每周聊一本书，轻松幽默有深度', link: 'https://www.bing.com/search?q=文化有限+播客', img: '/static/pet/pick.jpg' },
+    { title: '🎧 随机波动', desc: '三位女性媒体人的泛文化播客', link: 'https://www.bing.com/search?q=随机波动+播客', img: '/static/pet/pick.jpg' },
+    { title: '🎧 不合时宜', desc: '年轻人视角聊社会文化议题', link: 'https://www.bing.com/search?q=不合时宜+播客', img: '/static/pet/pick.jpg' },
+    { title: '📖 《局外人》', desc: '加缪 · 给所有在人群中感到疏离的人', link: 'https://www.bing.com/search?q=局外人+加缪+书评', img: '/static/pet/pick.jpg' },
+    { title: '📖 《蛤蟆先生》', desc: '罗伯特 · 一本给成年人的心理疗愈书', link: 'https://www.bing.com/search?q=蛤蟆先生去看心理医生+书评', img: '/static/pet/pick.jpg' },
+    { title: '🎧 谐星聊天会', desc: '脱口秀演员聊日常，笑到肚子疼', link: 'https://www.bing.com/search?q=谐星聊天会+播客', img: '/static/pet/pick.jpg' },
+    { title: '🎧 日谈公园', desc: '文化类播客标杆，选题包罗万象', link: 'https://www.bing.com/search?q=日谈公园+播客', img: '/static/pet/pick.jpg' },
+    { title: '📖 《月亮与六便士》', desc: '毛姆 · 满地六便士，他却抬头看见了月亮', link: 'https://www.bing.com/search?q=月亮与六便士+书评', img: '/static/pet/pick.jpg' },
   ];
 
   var SCENERY = [
@@ -153,9 +119,9 @@
         '<div class="pw-desc" id="pw-tip-desc">点击学习</div>' +
       '</div>' +
 
-      // Card 3: Daily Pick
+      // Card 3: Daily Pick (loads item-specific image)
       '<div class="pw-card pw-tilt3" id="pw-pick">' +
-        '<div class="pw-img pw-img-cover" style="background:url(/static/pet/pick.jpg) center/cover;background-color:#e8f0e8;"></div>' +
+        '<div class="pw-img pw-img-cover" id="pw-pick-img" style="background-color:#e8f0e8;"></div>' +
         '<div class="pw-title" id="pw-pick-title">每日推荐</div>' +
         '<div class="pw-desc" id="pw-pick-desc">点击了解详情</div>' +
       '</div>' +
@@ -187,8 +153,14 @@
     var pick = dailyPick(PICKS);
     var pTitle = el.querySelector('#pw-pick-title');
     var pDesc = el.querySelector('#pw-pick-desc');
+    var pImg = el.querySelector('#pw-pick-img');
     if (pTitle) pTitle.textContent = pick.title;
     if (pDesc) pDesc.textContent = pick.desc;
+    if (pImg && pick.img) {
+      pImg.style.backgroundImage = 'url(' + pick.img + ')';
+      pImg.style.backgroundSize = 'cover';
+      pImg.style.backgroundPosition = 'center';
+    }
     var pCard = el.querySelector('#pw-pick');
     if (pCard) {
       pCard.style.cursor = 'pointer';
