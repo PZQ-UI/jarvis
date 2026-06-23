@@ -105,9 +105,9 @@
         '<path d="M2 0 Q8 105 2 210 Q-4 315 2 420 Q8 525 2 630 Q-4 735 2 840" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.5"/>' +
       '</svg>' +
 
-      // Card 1: Today's Picks
-      '<div class="pw-card pw-tilt1" onclick="window.open(\'https://tophub.today\',\'_blank\')" title="点击查看今日热榜">' +
-        '<div class="pw-img pw-img-cover" style="background:url(/static/pet/news.jpg) center/cover;background-color:#e8e0d0;"></div>' +
+      // Card 1: Today's Picks (auto-search news image)
+      '<div class="pw-card pw-tilt1" id="pw-news" title="点击查看今日热榜">' +
+        '<div class="pw-img pw-img-cover" id="pw-news-img" style="background-color:#e8e0d0;"></div>' +
         '<div class="pw-title">今日必看</div>' +
         '<div class="pw-desc">文章 · 热榜 · 精选</div>' +
       '</div>' +
@@ -135,6 +135,25 @@
       '</div>';
 
     document.body.appendChild(el);
+
+    // Card 1: auto-search news image
+    var newsImg = el.querySelector('#pw-news-img');
+    if (newsImg) {
+      fetch('/api/search-image?q=' + encodeURIComponent('今日新闻热点'))
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+          if (d.status === 'ok' && d.url) {
+            newsImg.style.backgroundImage = 'url(' + d.url + ')';
+            newsImg.style.backgroundSize = 'cover';
+            newsImg.style.backgroundPosition = 'center';
+          }
+        })
+        .catch(function() {});
+    }
+    var newsCard = el.querySelector('#pw-news');
+    if (newsCard) {
+      newsCard.onclick = function(e) { e.stopPropagation(); window.open('https://tophub.today', '_blank'); };
+    }
 
     // Tip card
     var tip = dailyPick(TIPS);
