@@ -156,10 +156,18 @@
     var pImg = el.querySelector('#pw-pick-img');
     if (pTitle) pTitle.textContent = pick.title;
     if (pDesc) pDesc.textContent = pick.desc;
-    if (pImg && pick.img) {
-      pImg.style.backgroundImage = 'url(' + pick.img + ')';
-      pImg.style.backgroundSize = 'cover';
-      pImg.style.backgroundPosition = 'center';
+    if (pImg) {
+      var q = pick.title.replace(/^[📖🎧] /, '').replace(/[《》]/g, ' ');
+      fetch('/api/search-image?q=' + encodeURIComponent(q + ' 封面'))
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+          if (d.status === 'ok' && d.url) {
+            pImg.style.backgroundImage = 'url(' + d.url + ')';
+            pImg.style.backgroundSize = 'cover';
+            pImg.style.backgroundPosition = 'center';
+          }
+        })
+        .catch(function() {});
     }
     var pCard = el.querySelector('#pw-pick');
     if (pCard) {

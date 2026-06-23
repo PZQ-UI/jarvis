@@ -143,6 +143,33 @@ async def api_chat(request: Request):
         return {"status": "error", "message": f"JARVIS: {error_msg}"}
 
 
+@app.get("/api/search-image")
+async def search_image(q: str = ""):
+    """Search Bing images for a query, return first image URL."""
+    import httpx
+    if not q:
+        return {"status": "error", "message": "no query"}
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            r = await client.get(
+                "https://www.bing.com/images/search",
+                params={"q": q, "first": "1"},
+                headers={"User-Agent": "Mozilla/5.0"}
+            )
+            import re
+            # Extract first image URL from Bing image search HTML
+            match = re.search(r'murl&quot;:&quot;(https?://[^&]+\.(?:jpg|jpeg|png|webp))', r.text)
+            if match:
+                return {"status": "ok", "url": match.group(1)}
+            # Try alternate pattern
+            match = re.search(r'imgurl&quot;:&quot;(https?://[^&]+\.(?:jpg|jpeg|png|webp))', r.text)
+            if match:
+                return {"status": "ok", "url": match.group(1)}
+            return {"status": "error", "message": "no image found"}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+
 @app.get("/api/bing-photo")
 async def bing_photo():
     """Proxy Bing daily wallpaper to avoid CORS."""
