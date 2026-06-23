@@ -152,17 +152,13 @@ async def search_image(q: str = ""):
     try:
         async with httpx.AsyncClient(timeout=10) as client:
             r = await client.get(
-                "https://www.bing.com/images/search",
+                "https://cn.bing.com/images/search",
                 params={"q": q, "first": "1"},
                 headers={"User-Agent": "Mozilla/5.0"}
             )
             import re
-            # Extract first image URL from Bing image search HTML
+            # Extract first image URL from Bing image search
             match = re.search(r'murl&quot;:&quot;(https?://[^&]+\.(?:jpg|jpeg|png|webp))', r.text)
-            if match:
-                return {"status": "ok", "url": match.group(1)}
-            # Try alternate pattern
-            match = re.search(r'imgurl&quot;:&quot;(https?://[^&]+\.(?:jpg|jpeg|png|webp))', r.text)
             if match:
                 return {"status": "ok", "url": match.group(1)}
             return {"status": "error", "message": "no image found"}
